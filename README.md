@@ -29,6 +29,11 @@
 
 > *“哈基米莫南北绿豆，阿西噶压库乃鲁！不卷底层机器码，不伺候外国人看不看得懂——把 Python 和 JS 变成人类写着想笑的哈基米语言，就是好语言喵！”*
 
+> [!TIP]
+> **🚀 社区硬核自举分支上线！** 感谢 [@321sssrt-bit](https://github.com/321sssrt-bit) 在 [PR #1](https://github.com/Eas00000n/hakimi-lang/pull/1) 中用 **100% 纯 `.hkm` 源码**重写了零 C / 零 JS / 零 LLVM / 零 libc 的 Linux AArch64 原生自举编译器（`奥特曼直连` 系统调用 + `草莓` 静态整数，`collatz(1M)` 仅 76 ms！）。
+> - **`main` 分支（当前）**：跨平台 TypeScript 编译器 + 网页在线工坊（macOS / Windows / Linux / 浏览器开箱即用）。
+> - **[`native-aarch64` 分支](https://github.com/Eas00000n/hakimi-lang/tree/native-aarch64)**：100% 纯 `.hkm` 原生 Linux AArch64 自举版，欢迎前往体验喵！
+
 ---
 
 ## 🎀 角色档案：谁在帮你跑代码？
