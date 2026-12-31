@@ -5,15 +5,15 @@
 <h1 align="center">🐱 哈基米语言 · Hakimi Lang (<code>.hkm</code>) 🐟🍚</h1>
 
 <p align="center">
-  <strong>100% 纯 <code>.hkm</code> 源码 · 零 C / 零 JS / 零 Shell / 零 LLVM / 零 libc 的全中文原生 AArch64 自举编程语言喵！</strong>
+  <strong>纯 <code>.hkm</code> 源码 · 零 C / 零 LLVM / 零 libc / 零外部汇编器链接器的三平台原生自举中文编程语言喵！（Linux ARM64 · macOS ARM64 · Windows x86-64）</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v1.0.0--native_100%25纯.hkm自举版-8b5cf6?style=for-the-badge" alt="纯原生自举版" />
-  <img src="https://img.shields.io/badge/自举不动点-Seed%3D%3DStage2%3D%3DStage3_1202280B-3b82f6?style=for-the-badge" alt="三阶段自举不动点" />
-  <img src="https://img.shields.io/badge/原生测试-320%2F320_纯.hkm全绿喵-10b981?style=for-the-badge" alt="原生测试全绿" />
-  <img src="https://img.shields.io/badge/严格猫德-54%2F54_零报错-f59e0b?style=for-the-badge" alt="严格猫德" />
-  <img src="https://img.shields.io/badge/性能-collatz(1M)_76.1ms_(1.68x_Blood)-ec4899?style=for-the-badge" alt="原生性能" />
+  <img src="https://img.shields.io/badge/版本-v1.0.0--native_三平台原生自举版-8b5cf6?style=for-the-badge" alt="三平台原生自举版" />
+  <img src="https://img.shields.io/badge/三端五重不动点-Linux_ARM64_|_macOS_ARM64_|_Win64-3b82f6?style=for-the-badge" alt="三端五重不动点" />
+  <img src="https://img.shields.io/badge/原生测试-327%2F327_三端真机全绿-10b981?style=for-the-badge" alt="原生测试全绿" />
+  <img src="https://img.shields.io/badge/严格猫德-58%2F58_零报错-f59e0b?style=for-the-badge" alt="严格猫德" />
+  <img src="https://img.shields.io/badge/零二进制信任链-bootstrap%2Fseed.py_可读源码重建-ec4899?style=for-the-badge" alt="可读源码重建" />
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ---
 
-> *“哈基米莫南北绿豆，阿西噶压库乃鲁！全仓库 100% 纯 `.hkm` 源码（零 C、零 JS、零 Python、零 Shell、零 Makefile）——`env PATH=/nonexistent` 下不靠 gcc、不靠 Node、不靠 LLVM、不靠 libc，拷贝到仓库外任意空目录也能独立编译运行，自己把自己编成 1.20 MB 机器码，还能把 `collatz(1M)` 跑到 76.1 ms（1.68× Blood 0.0.28）喵！”*
+> *“哈基米莫南北绿豆，阿西噶压库乃鲁！全仓 58 个纯 `.hkm` 源码（附 1 个可选零依赖可读引导脚本 [`bootstrap/seed.py`](bootstrap/seed.py) 用于从零复现种子）——不靠 gcc/clang、不靠 Xcode/`ld`/`codesign`、不靠 MSVC/MinGW、不靠 LLVM/libc，一套编译器直接原生输出 **Linux ARM64 ELF-64**、**macOS ARM64 自签名 Mach-O** 和 **Windows x86-64 PE32+ `.exe`**，三端真机全量 7 关验收与五重自举不动点 100% 逐字节一致喵！”*
 
 ---
 
@@ -54,10 +54,10 @@
         <li><strong>高频刷屏词</strong>：<code>大肥鱼</code>（定义函数）、<code>大白饭</code>（打印输出）、<code>我去吃饭了</code>（<code>return</code> 下班）、<code>摸鱼</code>（跳过循环）、<code>吃饱了</code>（跳出循环）。</li>
         <li><strong>经典名言</strong>：<em>“大肥鱼：我去吃饭了，测完告诉我就行。”</em></li>
       </ul>
-      <h3>🍓 OpenAI 梗原生底层扩展（零-libc 自举底座）</h3>
+      <h3>🍓 OpenAI 梗原生底层扩展（零-libc / 三平台自举底座）</h3>
       <ul>
         <li>可选静态类型：<code>草莓</code>（<code>i64</code>）、<code>浮点</code>（<code>f64</code>）、<code>字节</code>（<code>u8</code>）、<code>布尔</code>、<code>文字</code>、<code>闭源指针</code>（原始地址）、<code>空</code>（不写类型也自动局部推断并去装箱！）。</li>
-        <li>零-libc 系统调用与底层原语：<code>奥特曼直连</code>（Linux AArch64 <code>svc #0</code>）、<code>闭源内存</code>、<code>读字节</code>/<code>写字节</code>/<code>读32</code>/<code>写32</code>/<code>读整数</code>/<code>写整数</code>、<code>查成分</code>/<code>套壳</code>/<code>超类</code>。</li>
+        <li>零-libc 系统调用与底层原语：<code>奥特曼直连</code>（Linux ARM64 <code>svc #0</code> / macOS ARM64 <code>svc #0x80</code> / Windows x64 <code>kernel32</code>+<code>bcrypt</code> IAT 直调）、<code>当前平台()</code>、<code>闭源内存</code>、<code>读字节</code>/<code>写字节</code>/<code>读32</code>/<code>写32</code>/<code>读整数</code>/<code>写整数</code>、<code>查成分</code>/<code>套壳</code>/<code>超类</code>。</li>
       </ul>
     </td>
   </tr>
@@ -153,11 +153,14 @@
 | **`loop_sum(500,000)`** | `125000250000` | **0.598** | 0.331 | 1.81× | 41,176 B |
 
 - **Blood 0.0.28 对标线（`collatz(1M)` = `128.10 ms`）**：Hakimi 原生 ELF 实测 **75~76 ms**，达到 **1.68~1.70× Blood 0.0.28** 速度，且静态零-libc 可执行体运行仅触发 6 页内核微缺页（`ru_minflt=6`）！
-- **三阶段纯原生自举不动点实测**：
-  - `bootstrap/hakimi-seed`（静态零-libc 原生自举种子）→ `build/hakimi-stage1` → `build/hakimi-stage2` → `build/hakimi-stage3`，全程在 **`env PATH=/nonexistent`** 下由纯 `.hkm` 验证程序 [`bootstrap/自举验证.hkm`](bootstrap/自举验证.hkm) 独立驱动。
-  - `Seed == Stage-1 == Stage-2 == Stage-3` **逐字节完全一致**（**1,202,280 字节**，`SHA-256: 397949b7917d7ccde94a2130782a4eacc9ad605868e4327fc1914e5f0923ccc8`，内嵌全部 12 个 `stdlib/*.hkm`，可拷贝到源码树外独立运行）
-  - `file`：`ELF 64-bit LSB executable, ARM aarch64, statically linked`
-  - `ldd`：`not a dynamic executable`（零 libc、零动态库、零外部汇编器/链接器）
+- **三平台真机全量 7 关验收 & 五重自举不动点实测**：
+  - 三个平台全部由纯 `.hkm` 验证程序 [`bootstrap/自举验证.hkm`](bootstrap/自举验证.hkm) 在真机独立跑通 7 关（零工具链三阶段自举、58/58 `--严格猫德` 零报错、327/327 原生测试、5 示例、4 游戏、脱离源码树独立运行 + REPL + JS/Py 导出 + 哈基米化、特殊参数转义往返 + 依赖模块顶层 argv + 负向报错 + 429 防护 + `--闭源底座`），且 **`python3 bootstrap/seed.py` 零二进制种子重建** 与 **原生跨编 / Stage-1 / Stage-2 / Stage-3** **五份二进制逐字节完全一致**：
+
+| 目标平台 | 真机验收环境 | 输出格式 & 签名/依赖 | 体积（字节） | 五重不动点 SHA-256（种子/跨编 == S1 == S2 == S3 == `seed.py`） |
+| :--- | :--- | :--- | ---: | :--- |
+| **Linux ARM64** | Spark ARM64 (`env PATH=/nonexistent`) | 静态零-libc ELF-64 (`ldd`: not a dynamic executable) | `1,433,944` | `9f9a40ce4ba67eda9e56e31f05a6d8d04aa0af30ce902e016063c49b38d08830` |
+| **macOS ARM64** | Apple Silicon Mac Mini (`env PATH=/nonexistent`) | 零 Xcode/ld/codesign Mach-O，内置确定性 SHA-256 ad-hoc 签名（`codesign --verify --deep --strict` 通过） | `1,453,248` | `8a3ea40e01f86cd2bb506da7f166a6bd1f009ba8b1e83b538964f3dcdc4745bc` |
+| **Windows x86-64** | Windows 11 中文版 AMD64 | 零 MSVC/MinGW PE32+ `.exe`，直导 `kernel32.dll` + `bcrypt.dll`，ASLR/NX/HighEntropyVA | `2,526,208` | `9ce2ef454ee0ffaa8dc25933e7da4d03808988c06fcd416e361ccb9d12007117` |
 
 ---
 
@@ -180,14 +183,19 @@
 
 ## ✨ 一键「哈基米化」 & 六大宇宙标准库
 
-### 1. 一键「哈基米化」 + 三后端统一单二进制
-同一份静态零-libc 原生二进制 `build/hakimi-stage2` 内置 **原生 AArch64（默认）**、**JS (`--target js`)**、**Python 3 (`--target py`)** 三后端与零正则 **一键哈基米化**：
+### 1. 一键「哈基米化」 + 五后端统一单二进制
+同一份原生编译器二进制内置 **Linux ARM64 (`--target linux-arm64`)**、**macOS ARM64 (`--target macos-arm64`)**、**Windows x86-64 (`--target windows-x64`)**、**JS (`--target js`)**、**Python 3 (`--target py`)** 五后端（默认 `--target native` 匹配当前宿主机），以及零正则 **一键哈基米化**：
 ```bash
-# 把普通 Python / JS 一键变成严格猫德 .hkm，再直接编成原生 ELF！
+# 把普通 Python / JS 一键变成严格猫德 .hkm，再直接编成原生可执行文件！
 printf 'def add(a, b):\n    return a + b\nprint("ok", add(20, 22))\n' > /tmp/your_script.py
 env PATH=/nonexistent ./build/hakimi-stage2 哈基米化 /tmp/your_script.py -o /tmp/output.hkm
 env PATH=/nonexistent ./build/hakimi-stage2 编译 /tmp/output.hkm -o /tmp/output.elf
 env PATH=/nonexistent /tmp/output.elf
+
+# 一键跨平台自举编译（任一平台直接交叉编译出三平台原生编译器，无需任何交叉工具链）
+./build/hakimi-stage2 自举编译 --target linux-arm64 -o build/hakimi-linux
+./build/hakimi-stage2 自举编译 --target macos-arm64 -o build/hakimi-macos
+./build/hakimi-stage2 自举编译 --target windows-x64 -o build/hakimi-win64.exe
 
 # 也可导出独立可运行的 JS 或 Python 3 源码
 env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/hello.hkm --target js -o /tmp/hello.js
@@ -195,7 +203,7 @@ env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/fibonacci_manbo.hkm 
 ```
 
 ### 2. 6 大「哈基米 & 大肥鱼宇宙」纯原生标准库
-全部由纯 `--严格猫德` `.hkm` 基于 Linux AArch64 系统调用写成，用 `南北绿豆 <模块名> 喵` 召唤：
+全部由纯 `--严格猫德` `.hkm` 写成，通过统一 [`stdlib/系统调用.hkm`](stdlib/系统调用.hkm) 覆盖 Linux ARM64 / macOS ARM64 / Windows x86-64，用 `南北绿豆 <模块名> 喵` 召唤：
 - 🔮 **`赛博算命`**（`stdlib/赛博算命.hkm`：`抽签`、`圆周率`、`开方`、`绝对值`、`最大`、`最小`、`次方`，基于 `getrandom` 真随机）
 - 🎓 **`猫德学院`**（`stdlib/猫德学院.hkm`：`替换`、`分割`、`拼接`、`包含`、`去空格`、`纯 .hkm 正则匹配`、`猫德校训`）
 - 🍚 **`大肥鱼食堂`**（`stdlib/大肥鱼食堂.hkm`：纯 `.hkm` JSON 编解码 `转JSON`/`装碗`、`读JSON`/`开盖`、`所有键`、`所有值`、`深拷贝`/`再来一碗`）
@@ -214,37 +222,48 @@ env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/fibonacci_manbo.hkm 
 
 ---
 
-## 🛠️ 快速构建与一键全量验证
+## 🛠️ 快速构建、零二进制种子重建与全量验证
 
-**彻底零外部工具链**——不需要 `gcc`、`clang`、`make`、`bash`、`node` 或 `python3`！在**仓库根目录**下，直接用自带的静态零-libc 原生种子 [`bootstrap/hakimi-seed`](bootstrap/hakimi-seed) 就能在 **`env PATH=/nonexistent`** 下完成三阶段自举、54/54 严格猫德审查、全量端到端测试与性能跑分；产物 `build/hakimi-stage2` 内嵌全部标准库源码，可直接拷贝到源码树外独立运行：
+支持两条零信任链路径：**① 零外部工具链原生自举**（已有本平台二进制时连 `PATH` 都可清空）；**② 零二进制种子可读源码重建**（仅用系统自带 `python3` 运行单文件 [`bootstrap/seed.py`](bootstrap/seed.py)，无需信任任何预编译二进制，直接产出与自举完全逐字节一致的原生编译器）：
 
 ```bash
-# 1. 一键纯 .hkm 三阶段自举不动点校验 + 54/54 严格猫德门禁 + 320 项原生测试 + 5 示例 + 4 游戏 + 全端到端对抗门禁（需在仓库根目录执行）
+# 0. 零二进制种子从可读源码直接重建原生编译器（三平台通用，零第三方依赖）
+python3 bootstrap/seed.py 自举编译 build/hakimi-linux --target linux-arm64
+python3 bootstrap/seed.py 自举编译 build/hakimi-macos --target macos-arm64
+python3 bootstrap/seed.py 自举编译 build/hakimi-win64.exe --target windows-x64
+
+# 1. 一键纯 .hkm 三阶段自举不动点校验 + 58/58 严格猫德门禁 + 327 项原生测试 + 5 示例 + 4 游戏 + 全端到端对抗门禁（需在仓库根目录执行）
+# Linux ARM64（使用自带种子，或末尾加 -- ./build/hakimi-linux 直接用第 0 步重建的二进制，彻底脱离预编译种子）:
 env PATH=/nonexistent ./bootstrap/hakimi-seed 运行 --无限额度 bootstrap/自举验证.hkm
+env PATH=/nonexistent ./build/hakimi-linux 运行 --无限额度 bootstrap/自举验证.hkm -- ./build/hakimi-linux
+# macOS ARM64（无需 Xcode / ld / codesign）:
+env PATH=/nonexistent ./build/hakimi-macos 运行 --无限额度 bootstrap/自举验证.hkm
+# Windows x86-64（PowerShell，无需 MSVC / MinGW）:
+.\build\hakimi-win64.exe 运行 --无限额度 bootstrap\自举验证.hkm
 
 # 2. 一键纯 .hkm 原生 AArch64 性能基准（加 -- --大香蕉 可由纯 .hkm 零依赖直出上方 SVG 跑分图！）
 env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm
 env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm -- --大香蕉 assets/hakimi-bench-chart.svg
 
-# 3. 日常使用静态零-libc 原生编译器（零依赖，可拷贝到仓库外空 PATH 环境独立运行）
+# 3. 日常使用原生编译器（零外部工具链，可拷贝到源码树外独立运行）
 env PATH=/nonexistent ./build/hakimi-stage2 运行 examples/dafeiyu_ganfan.hkm
 env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/errors_showcase.hkm -o /tmp/showcase && /tmp/showcase
 printf '奥特曼直连(94, 0, 0, 0, 0, 0, 0) 喵\n' > /tmp/bare.hkm
-env PATH=/nonexistent ./build/hakimi-stage2 编译 --闭源底座 /tmp/bare.hkm -o /tmp/bare && /tmp/bare   # 极简 480B 零运行时 ELF
+env PATH=/nonexistent ./build/hakimi-stage2 编译 --闭源底座 /tmp/bare.hkm -o /tmp/bare && /tmp/bare   # 极简 496B 零运行时 ELF
 env PATH=/nonexistent ./build/hakimi-stage2 检查 --严格猫德 compiler/*.hkm stdlib/*.hkm tests/*.hkm
 env PATH=/nonexistent ./build/hakimi-stage2 交互
 ```
 
 ---
 
-## 📁 仓库地图（100% 纯 `.hkm` 源码，0 行 C / Shell / JS / Python）
+## 📁 仓库地图（58 个纯 `.hkm` 源码 + 1 个可选可读引导脚本 `bootstrap/seed.py`）
 
 | 目录 / 文件 | 说明 |
 | :--- | :--- |
-| [`compiler/`](compiler/) | **100% 纯 `.hkm` 原生自举编译器**（17 个模块：词法、语法、猫德检查、字节流、AArch64 编码器、ELF-64 输出、内嵌源码、原生分析与代码生成、JS/Python 独立后端、零正则哈基米化、原生 REPL、统一 CLI；全员 0 error 通过 `--严格猫德`） |
-| [`stdlib/`](stdlib/) | **100% 纯 `.hkm` 零-libc Linux AArch64 运行时与 6 大宇宙标准库**（`系统调用.hkm`、`内存.hkm`、`诊断.hkm`、`动态值.hkm`、`运行时.hkm`、`标准库.hkm` 及 6 个静态可导入宇宙模块） |
-| [`bootstrap/`](bootstrap/) | [`hakimi-seed`](bootstrap/hakimi-seed)（1.20 MB 静态零-libc AArch64 自举种子二进制）与纯 `.hkm` 全量验收器 [`自举验证.hkm`](bootstrap/自举验证.hkm) |
-| [`tests/`](tests/) | **100% 纯 `.hkm` 原生测试套**（`核心语言测试.hkm` 50 项 + `原生底座测试.hkm` 53 项 + `前端测试.hkm` 217 项 = **320/320 全绿** + 跨文件 `模块夹具/`） |
+| [`compiler/`](compiler/) | **100% 纯 `.hkm` 三平台原生自举编译器**（21 个模块：词法、语法、猫德检查、字节流、AArch64 编码器、ELF-64 输出、Mach-O 输出与纯 `.hkm` SHA-256 ad-hoc 签名、x86-64 编码器、PE32+ 输出、ARM64/x64 双后端代码生成、内嵌源码、JS/Python 独立后端、零正则哈基米化、原生 REPL、统一 CLI；全员 0 error 通过 `--严格猫德`） |
+| [`stdlib/`](stdlib/) | **100% 纯 `.hkm` 零-libc 三平台运行时与 6 大宇宙标准库**（`系统调用.hkm`、`内存.hkm`、`诊断.hkm`、`动态值.hkm`、`运行时.hkm`、`标准库.hkm` 及 6 个静态可导入宇宙模块） |
+| [`bootstrap/`](bootstrap/) | [`seed.py`](bootstrap/seed.py)（单文件零依赖可读源码引导器，可重建三端逐字节一致原生编译器）、[`hakimi-seed`](bootstrap/hakimi-seed)（Linux ARM64 原生种子，与 `seed.py` 逐字节一致）与跨三端纯 `.hkm` 全量验收器 [`自举验证.hkm`](bootstrap/自举验证.hkm) |
+| [`tests/`](tests/) | **100% 纯 `.hkm` 原生测试套**（`核心语言测试.hkm` 50 项 + `原生底座测试.hkm` 60 项 + `前端测试.hkm` 217 项 = **327/327 全绿** + 跨文件 `模块夹具/`） |
 | [`bench/`](bench/) | 纯 `.hkm` 绑核纳秒跑分器 [`跑分.hkm`](bench/跑分.hkm)、5 个纯 `.hkm` 基准源码 [`programs/hakimi/`](bench/programs/hakimi/) 与历史对照数据 [`results_native.json`](bench/results_native.json) |
 | [`examples/`](examples/) | 5 个纯 `.hkm` 语法与报错剧场示例（全部原生编译运行通过） |
 | [`games/`](games/) | 4 款 100% 纯 `.hkm` 可玩小游戏（全部原生编译运行通过） |
