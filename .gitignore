@@ -1,5 +1,6 @@
-node_modules/
-dist/
+build/
+*.o
+a.out
 .DS_Store
 *.log
 __pycache__/

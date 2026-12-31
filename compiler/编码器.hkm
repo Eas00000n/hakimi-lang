@@ -1,0 +1,758 @@
+# 哈基米自举编译器：AArch64 机器码编码器（纯 .hkm，严格猫德）
+# 移植自 TAS compiler/a64_enc.tas（GPR + 标量 f64 + 访存 + 分支 + 回填；不含 NEON/加密）。
+# 每个 a64_xxx 返回一条 32 位指令字（已掩到 32 位）；a64_emit 把它小端推入 字节流。
+
+白嫖 "./字节流.hkm" 的 字节流 喵
+
+
+# ---- Condition Codes (ARMv8 Table C1-1) ----
+开源菩萨 大肥鱼 A64_COND_EQ() -> 草莓 {
+    我去吃饭了 0 喵
+}
+开源菩萨 大肥鱼 A64_COND_NE() -> 草莓 {
+    我去吃饭了 1 喵
+}
+开源菩萨 大肥鱼 A64_COND_CS() -> 草莓 {
+    我去吃饭了 2 喵
+}
+开源菩萨 大肥鱼 A64_COND_CC() -> 草莓 {
+    我去吃饭了 3 喵
+}
+开源菩萨 大肥鱼 A64_COND_MI() -> 草莓 {
+    我去吃饭了 4 喵
+}
+开源菩萨 大肥鱼 A64_COND_PL() -> 草莓 {
+    我去吃饭了 5 喵
+}
+开源菩萨 大肥鱼 A64_COND_VS() -> 草莓 {
+    我去吃饭了 6 喵
+}
+开源菩萨 大肥鱼 A64_COND_VC() -> 草莓 {
+    我去吃饭了 7 喵
+}
+开源菩萨 大肥鱼 A64_COND_HI() -> 草莓 {
+    我去吃饭了 8 喵
+}
+开源菩萨 大肥鱼 A64_COND_LS() -> 草莓 {
+    我去吃饭了 9 喵
+}
+开源菩萨 大肥鱼 A64_COND_GE() -> 草莓 {
+    我去吃饭了 10 喵
+}
+开源菩萨 大肥鱼 A64_COND_LT() -> 草莓 {
+    我去吃饭了 11 喵
+}
+开源菩萨 大肥鱼 A64_COND_GT() -> 草莓 {
+    我去吃饭了 12 喵
+}
+开源菩萨 大肥鱼 A64_COND_LE() -> 草莓 {
+    我去吃饭了 13 喵
+}
+开源菩萨 大肥鱼 A64_COND_AL() -> 草莓 {
+    我去吃饭了 14 喵
+}
+
+开源菩萨 大肥鱼 a64_cond_invert(cond: 草莓) -> 草莓 {
+    我去吃饭了 cond ^ 1 喵
+}
+
+# ---- Shift Types ----
+开源菩萨 大肥鱼 A64_SHIFT_LSL() -> 草莓 {
+    我去吃饭了 0 喵
+}
+开源菩萨 大肥鱼 A64_SHIFT_LSR() -> 草莓 {
+    我去吃饭了 1 喵
+}
+开源菩萨 大肥鱼 A64_SHIFT_ASR() -> 草莓 {
+    我去吃饭了 2 喵
+}
+
+# ---- Special Register Indices ----
+开源菩萨 大肥鱼 A64_REG_FP() -> 草莓 {
+    我去吃饭了 29 喵
+}
+开源菩萨 大肥鱼 A64_REG_LR() -> 草莓 {
+    我去吃饭了 30 喵
+}
+开源菩萨 大肥鱼 A64_REG_SP() -> 草莓 {
+    我去吃饭了 31 喵
+}
+开源菩萨 大肥鱼 A64_REG_XZR() -> 草莓 {
+    我去吃饭了 31 喵
+}
+开源菩萨 大肥鱼 A64_REG_IP0() -> 草莓 {
+    我去吃饭了 16 喵
+}
+开源菩萨 大肥鱼 A64_REG_IP1() -> 草莓 {
+    我去吃饭了 17 喵
+}
+开源菩萨 大肥鱼 A64_REG_IP2() -> 草莓 {
+    我去吃饭了 8 喵
+}
+
+# ---- Emit helper ----
+开源菩萨 大肥鱼 a64_emit(流: 字节流, 指令: 草莓) -> 空 {
+    流.推32(指令 & 0xFFFFFFFF) 喵
+}
+
+# =========================================================================
+# 1. Data Processing — Immediate
+# =========================================================================
+
+开源菩萨 大肥鱼 a64_add_imm(rd: 草莓, rn: 草莓, imm12: 草莓, shift12: 草莓) -> 草莓 {
+    我去吃饭了 (0x91000000 | ((shift12 & 1) << 22) | ((imm12 & 0xFFF) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_adds_imm(rd: 草莓, rn: 草莓, imm12: 草莓, shift12: 草莓) -> 草莓 {
+    我去吃饭了 (0xB1000000 | ((shift12 & 1) << 22) | ((imm12 & 0xFFF) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_sub_imm(rd: 草莓, rn: 草莓, imm12: 草莓, shift12: 草莓) -> 草莓 {
+    我去吃饭了 (0xD1000000 | ((shift12 & 1) << 22) | ((imm12 & 0xFFF) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_subs_imm(rd: 草莓, rn: 草莓, imm12: 草莓, shift12: 草莓) -> 草莓 {
+    我去吃饭了 (0xF1000000 | ((shift12 & 1) << 22) | ((imm12 & 0xFFF) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_cmp_imm(rn: 草莓, imm12: 草莓) -> 草莓 {
+    我去吃饭了 a64_subs_imm(31, rn, imm12, 0) 喵
+}
+
+开源菩萨 大肥鱼 a64_cmn_imm(rn: 草莓, imm12: 草莓) -> 草莓 {
+    我去吃饭了 a64_adds_imm(31, rn, imm12, 0) 喵
+}
+
+开源菩萨 大肥鱼 a64_mov_from_sp(rd: 草莓) -> 草莓 {
+    我去吃饭了 a64_add_imm(rd, 31, 0, 0) 喵
+}
+
+开源菩萨 大肥鱼 a64_mov_to_sp(rn: 草莓) -> 草莓 {
+    我去吃饭了 a64_add_imm(31, rn, 0, 0) 喵
+}
+
+开源菩萨 大肥鱼 a64_movz(rd: 草莓, imm16: 草莓, hw: 草莓) -> 草莓 {
+    我去吃饭了 (0xD2800000 | ((hw & 3) << 21) | ((imm16 & 0xFFFF) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_movn(rd: 草莓, imm16: 草莓, hw: 草莓) -> 草莓 {
+    我去吃饭了 (0x92800000 | ((hw & 3) << 21) | ((imm16 & 0xFFFF) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_movk(rd: 草莓, imm16: 草莓, hw: 草莓) -> 草莓 {
+    我去吃饭了 (0xF2800000 | ((hw & 3) << 21) | ((imm16 & 0xFFFF) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+# 用 1..4 条 movz/movn/movk 把任意 64 位常量装进 Xd
+开源菩萨 大肥鱼 a64_emit_mov_imm64(流: 字节流, rd: 草莓, 值: 草莓) -> 空 {
+    哈基米 h0: 草莓 = 值 & 0xFFFF 喵
+    哈基米 h1: 草莓 = (值 >>> 16) & 0xFFFF 喵
+    哈基米 h2: 草莓 = (值 >>> 32) & 0xFFFF 喵
+    哈基米 h3: 草莓 = (值 >>> 48) & 0xFFFF 喵
+
+    哈基米 零段: 草莓 = 0 喵
+    哈基米 满段: 草莓 = 0 喵
+    如果 h0 极其 0 { 零段 = 零段 + 1 喵 }
+    如果 h1 极其 0 { 零段 = 零段 + 1 喵 }
+    如果 h2 极其 0 { 零段 = 零段 + 1 喵 }
+    如果 h3 极其 0 { 零段 = 零段 + 1 喵 }
+    如果 h0 极其 0xFFFF { 满段 = 满段 + 1 喵 }
+    如果 h1 极其 0xFFFF { 满段 = 满段 + 1 喵 }
+    如果 h2 极其 0xFFFF { 满段 = 满段 + 1 喵 }
+    如果 h3 极其 0xFFFF { 满段 = 满段 + 1 喵 }
+
+    哈基米 已开始: 布尔 = 幻觉 喵
+    如果 满段 > 零段 {
+        如果 h0 != 0xFFFF {
+            a64_emit(流, a64_movn(rd, h0 ^ 0xFFFF, 0)) 喵
+            已开始 = 满血 喵
+        }
+        如果 h1 != 0xFFFF {
+            如果 已开始 {
+                a64_emit(流, a64_movk(rd, h1, 1)) 喵
+            } 阿西噶 {
+                a64_emit(流, a64_movn(rd, h1 ^ 0xFFFF, 1)) 喵
+                已开始 = 满血 喵
+            }
+        }
+        如果 h2 != 0xFFFF {
+            如果 已开始 {
+                a64_emit(流, a64_movk(rd, h2, 2)) 喵
+            } 阿西噶 {
+                a64_emit(流, a64_movn(rd, h2 ^ 0xFFFF, 2)) 喵
+                已开始 = 满血 喵
+            }
+        }
+        如果 h3 != 0xFFFF {
+            如果 已开始 {
+                a64_emit(流, a64_movk(rd, h3, 3)) 喵
+            } 阿西噶 {
+                a64_emit(流, a64_movn(rd, h3 ^ 0xFFFF, 3)) 喵
+                已开始 = 满血 喵
+            }
+        }
+        如果 !已开始 {
+            a64_emit(流, a64_movn(rd, 0, 0)) 喵
+        }
+        我去吃饭了 喵
+    }
+
+    如果 h0 != 0 {
+        a64_emit(流, a64_movz(rd, h0, 0)) 喵
+        已开始 = 满血 喵
+    }
+    如果 h1 != 0 {
+        如果 已开始 {
+            a64_emit(流, a64_movk(rd, h1, 1)) 喵
+        } 阿西噶 {
+            a64_emit(流, a64_movz(rd, h1, 1)) 喵
+            已开始 = 满血 喵
+        }
+    }
+    如果 h2 != 0 {
+        如果 已开始 {
+            a64_emit(流, a64_movk(rd, h2, 2)) 喵
+        } 阿西噶 {
+            a64_emit(流, a64_movz(rd, h2, 2)) 喵
+            已开始 = 满血 喵
+        }
+    }
+    如果 h3 != 0 {
+        如果 已开始 {
+            a64_emit(流, a64_movk(rd, h3, 3)) 喵
+        } 阿西噶 {
+            a64_emit(流, a64_movz(rd, h3, 3)) 喵
+            已开始 = 满血 喵
+        }
+    }
+    如果 !已开始 {
+        a64_emit(流, a64_movz(rd, 0, 0)) 喵
+    }
+}
+
+# Materialize arbitrary 64-bit signed/unsigned constant into Xd in 1..4 instructions.
+
+开源菩萨 大肥鱼 a64_adr(rd: 草莓, byte_off: 草莓) -> 草莓 {
+    哈基米 imm: 草莓 = byte_off & 0x1FFFFF 喵
+    哈基米 immlo: 草莓 = imm & 3 喵
+    哈基米 immhi: 草莓 = (imm >>> 2) & 0x7FFFF 喵
+    我去吃饭了 (0x10000000 | (immlo << 29) | (immhi << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_adrp(rd: 草莓, page_off: 草莓) -> 草莓 {
+    哈基米 imm: 草莓 = page_off & 0x1FFFFF 喵
+    哈基米 immlo: 草莓 = imm & 3 喵
+    哈基米 immhi: 草莓 = (imm >>> 2) & 0x7FFFF 喵
+    我去吃饭了 (0x90000000 | (immlo << 29) | (immhi << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+# Bitfield immediate shifts (64-bit)
+开源菩萨 大肥鱼 a64_ubfm(rd: 草莓, rn: 草莓, immr: 草莓, imms: 草莓) -> 草莓 {
+    我去吃饭了 (0xD3400000 | ((immr & 63) << 16) | ((imms & 63) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_sbfm(rd: 草莓, rn: 草莓, immr: 草莓, imms: 草莓) -> 草莓 {
+    我去吃饭了 (0x93400000 | ((immr & 63) << 16) | ((imms & 63) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_lsl_imm(rd: 草莓, rn: 草莓, shift: 草莓) -> 草莓 {
+    哈基米 s: 草莓 = shift & 63 喵
+    如果 s 极其 0 {
+        我去吃饭了 a64_mov_reg(rd, rn) 喵
+    }
+    我去吃饭了 a64_ubfm(rd, rn, (64 - s) & 63, 63 - s) 喵
+}
+
+开源菩萨 大肥鱼 a64_lsr_imm(rd: 草莓, rn: 草莓, shift: 草莓) -> 草莓 {
+    我去吃饭了 a64_ubfm(rd, rn, shift & 63, 63) 喵
+}
+
+开源菩萨 大肥鱼 a64_asr_imm(rd: 草莓, rn: 草莓, shift: 草莓) -> 草莓 {
+    我去吃饭了 a64_sbfm(rd, rn, shift & 63, 63) 喵
+}
+
+# Low-bits contiguous mask immediate (1 <= width <= 63): mask = (1 << width) - 1
+开源菩萨 大肥鱼 a64_and_lowmask(rd: 草莓, rn: 草莓, width: 草莓) -> 草莓 {
+    我去吃饭了 (0x92400000 | (((width - 1) & 63) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ands_lowmask(rd: 草莓, rn: 草莓, width: 草莓) -> 草莓 {
+    我去吃饭了 (0xF2400000 | (((width - 1) & 63) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_tst_lowmask(rn: 草莓, width: 草莓) -> 草莓 {
+    我去吃饭了 a64_ands_lowmask(31, rn, width) 喵
+}
+
+# =========================================================================
+# 2. Data Processing — Register
+# =========================================================================
+
+开源菩萨 大肥鱼 a64_add_reg(rd: 草莓, rn: 草莓, rm: 草莓, shift_type: 草莓, shift_amt: 草莓) -> 草莓 {
+    我去吃饭了 (0x8B000000 | ((shift_type & 3) << 22) | ((rm & 31) << 16) | ((shift_amt & 63) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_adds_reg(rd: 草莓, rn: 草莓, rm: 草莓, shift_type: 草莓, shift_amt: 草莓) -> 草莓 {
+    我去吃饭了 (0xAB000000 | ((shift_type & 3) << 22) | ((rm & 31) << 16) | ((shift_amt & 63) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_sub_reg(rd: 草莓, rn: 草莓, rm: 草莓, shift_type: 草莓, shift_amt: 草莓) -> 草莓 {
+    我去吃饭了 (0xCB000000 | ((shift_type & 3) << 22) | ((rm & 31) << 16) | ((shift_amt & 63) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_subs_reg(rd: 草莓, rn: 草莓, rm: 草莓, shift_type: 草莓, shift_amt: 草莓) -> 草莓 {
+    我去吃饭了 (0xEB000000 | ((shift_type & 3) << 22) | ((rm & 31) << 16) | ((shift_amt & 63) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_cmp_reg(rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 a64_subs_reg(31, rn, rm, 0, 0) 喵
+}
+
+开源菩萨 大肥鱼 a64_neg_reg(rd: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 a64_sub_reg(rd, 31, rm, 0, 0) 喵
+}
+
+开源菩萨 大肥鱼 a64_and_reg(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x8A000000 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_bic_reg(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x8A200000 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_orr_reg(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xAA000000 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_eor_reg(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xCA000000 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_tst_reg(rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xEA000000 | ((rm & 31) << 16) | ((rn & 31) << 5) | 31) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_mov_reg(rd: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xAA0003E0 | ((rm & 31) << 16) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_mvn_reg(rd: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xAA2003E0 | ((rm & 31) << 16) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+# Multiply, Divide, Variable Shifts, Bit-Ops
+开源菩萨 大肥鱼 a64_madd(rd: 草莓, rn: 草莓, rm: 草莓, ra: 草莓) -> 草莓 {
+    我去吃饭了 (0x9B000000 | ((rm & 31) << 16) | ((ra & 31) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_msub(rd: 草莓, rn: 草莓, rm: 草莓, ra: 草莓) -> 草莓 {
+    我去吃饭了 (0x9B008000 | ((rm & 31) << 16) | ((ra & 31) << 10) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_mul(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 a64_madd(rd, rn, rm, 31) 喵
+}
+
+开源菩萨 大肥鱼 a64_umulh(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x9BC07C00 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_smulh(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x9B407C00 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_udiv(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x9AC00800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_sdiv(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x9AC00C00 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_lslv(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x9AC02000 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_lsrv(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x9AC02400 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_asrv(rd: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x9AC02800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_rbit(rd: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xDAC00000 | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_rev32(rd: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xDAC00800 | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_rev(rd: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xDAC00C00 | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_clz(rd: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xDAC01000 | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+# Conditional Select
+开源菩萨 大肥鱼 a64_csel(rd: 草莓, rn: 草莓, rm: 草莓, cond: 草莓) -> 草莓 {
+    我去吃饭了 (0x9A800000 | ((rm & 31) << 16) | ((cond & 15) << 12) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_csinc(rd: 草莓, rn: 草莓, rm: 草莓, cond: 草莓) -> 草莓 {
+    我去吃饭了 (0x9A800400 | ((rm & 31) << 16) | ((cond & 15) << 12) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_csinv(rd: 草莓, rn: 草莓, rm: 草莓, cond: 草莓) -> 草莓 {
+    我去吃饭了 (0xDA800000 | ((rm & 31) << 16) | ((cond & 15) << 12) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_csneg(rd: 草莓, rn: 草莓, rm: 草莓, cond: 草莓) -> 草莓 {
+    我去吃饭了 (0xDA800400 | ((rm & 31) << 16) | ((cond & 15) << 12) | ((rn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_cset(rd: 草莓, cond: 草莓) -> 草莓 {
+    我去吃饭了 a64_csinc(rd, 31, 31, cond ^ 1) 喵
+}
+
+# =========================================================================
+# 3. Branches & System Instructions
+# =========================================================================
+
+开源菩萨 大肥鱼 a64_b(byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x14000000 | ((byte_off >> 2) & 0x03FFFFFF)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_bl(byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x94000000 | ((byte_off >> 2) & 0x03FFFFFF)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_bcond(cond: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x54000000 | (((byte_off >> 2) & 0x7FFFF) << 5) | (cond & 15)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_cbz(rt: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xB4000000 | (((byte_off >> 2) & 0x7FFFF) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_cbnz(rt: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xB5000000 | (((byte_off >> 2) & 0x7FFFF) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_tbz(rt: 草莓, bit: 草莓, byte_off: 草莓) -> 草莓 {
+    哈基米 b5: 草莓 = (bit >>> 5) & 1 喵
+    哈基米 b40: 草莓 = bit & 31 喵
+    我去吃饭了 (0x36000000 | (b5 << 31) | (b40 << 19) | (((byte_off >> 2) & 0x3FFF) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_tbnz(rt: 草莓, bit: 草莓, byte_off: 草莓) -> 草莓 {
+    哈基米 b5: 草莓 = (bit >>> 5) & 1 喵
+    哈基米 b40: 草莓 = bit & 31 喵
+    我去吃饭了 (0x37000000 | (b5 << 31) | (b40 << 19) | (((byte_off >> 2) & 0x3FFF) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_br(rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xD61F0000 | ((rn & 31) << 5)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_blr(rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xD63F0000 | ((rn & 31) << 5)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ret() -> 草莓 {
+    我去吃饭了 0xD65F03C0 喵
+}
+
+开源菩萨 大肥鱼 a64_svc(imm16: 草莓) -> 草莓 {
+    我去吃饭了 (0xD4000001 | ((imm16 & 0xFFFF) << 5)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_brk(imm16: 草莓) -> 草莓 {
+    我去吃饭了 (0xD4200000 | ((imm16 & 0xFFFF) << 5)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_nop() -> 草莓 {
+    我去吃饭了 0xD503201F 喵
+}
+
+开源菩萨 大肥鱼 a64_yield() -> 草莓 {
+    我去吃饭了 0xD503203F 喵
+}
+
+开源菩萨 大肥鱼 a64_prfm_pldl1keep(rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xF9800000 | ((rn & 31) << 5)) & 0xFFFFFFFF 喵
+}
+
+# Atomics (ARMv8-A acquire/release & LL/SC)
+开源菩萨 大肥鱼 a64_ldar_x(rt: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xC8DFFC00 | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_stlr_x(rt: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xC89FFC00 | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldaxr_x(rt: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xC85FFC00 | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_stlxr_x(rs: 草莓, rt: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0xC800FC00 | ((rs & 31) << 16) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+# =========================================================================
+# 4. Loads & Stores (GPR + SIMD Q)
+# =========================================================================
+
+# Unsigned immediate offset loads/stores
+开源菩萨 大肥鱼 a64_ldr_x_uoff(rt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xF9400000 | (((byte_off >>> 3) & 0xFFF) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_str_x_uoff(rt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xF9000000 | (((byte_off >>> 3) & 0xFFF) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldr_w_uoff(rt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xB9400000 | (((byte_off >>> 2) & 0xFFF) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_str_w_uoff(rt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xB9000000 | (((byte_off >>> 2) & 0xFFF) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldrh_uoff(rt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x79400000 | (((byte_off >>> 1) & 0xFFF) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_strh_uoff(rt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x79000000 | (((byte_off >>> 1) & 0xFFF) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldrb_uoff(rt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x39400000 | ((byte_off & 0xFFF) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_strb_uoff(rt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x39000000 | ((byte_off & 0xFFF) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldr_q_uoff(qt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x3DC00000 | (((byte_off >>> 4) & 0xFFF) << 10) | ((rn & 31) << 5) | (qt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_str_q_uoff(qt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x3D800000 | (((byte_off >>> 4) & 0xFFF) << 10) | ((rn & 31) << 5) | (qt & 31)) & 0xFFFFFFFF 喵
+}
+
+# Signed unscaled 9-bit immediate loads/stores ([-256, 255]) for FP-relative spill slots
+开源菩萨 大肥鱼 a64_ldur_x(rt: 草莓, rn: 草莓, simm9: 草莓) -> 草莓 {
+    我去吃饭了 (0xF8400000 | ((simm9 & 0x1FF) << 12) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_stur_x(rt: 草莓, rn: 草莓, simm9: 草莓) -> 草莓 {
+    我去吃饭了 (0xF8000000 | ((simm9 & 0x1FF) << 12) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldur_q(qt: 草莓, rn: 草莓, simm9: 草莓) -> 草莓 {
+    我去吃饭了 (0x3CC00000 | ((simm9 & 0x1FF) << 12) | ((rn & 31) << 5) | (qt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_stur_q(qt: 草莓, rn: 草莓, simm9: 草莓) -> 草莓 {
+    我去吃饭了 (0x3C800000 | ((simm9 & 0x1FF) << 12) | ((rn & 31) << 5) | (qt & 31)) & 0xFFFFFFFF 喵
+}
+
+# Indexed register loads/stores: [Xn, Xm, lsl #3] / [Xn, Xm]
+开源菩萨 大肥鱼 a64_ldr_x_idx_lsl3(rt: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xF8607800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_str_x_idx_lsl3(rt: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xF8207800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldr_w_idx_lsl2(rt: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xB8607800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_str_w_idx_lsl2(rt: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xB8207800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldrb_idx(rt: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x38606800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_strb_idx(rt: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0x38206800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+# Pair loads/stores (signed offset, pre-index, post-index)
+开源菩萨 大肥鱼 a64_stp_x_pre(rt: 草莓, rt2: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xA9800000 | (((byte_off >> 3) & 0x7F) << 15) | ((rt2 & 31) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldp_x_post(rt: 草莓, rt2: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xA8C00000 | (((byte_off >> 3) & 0x7F) << 15) | ((rt2 & 31) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_stp_x_off(rt: 草莓, rt2: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xA9000000 | (((byte_off >> 3) & 0x7F) << 15) | ((rt2 & 31) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldp_x_off(rt: 草莓, rt2: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xA9400000 | (((byte_off >> 3) & 0x7F) << 15) | ((rt2 & 31) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldp_w_off(rt: 草莓, rt2: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0x29400000 | (((byte_off >> 2) & 0x7F) << 15) | ((rt2 & 31) << 10) | ((rn & 31) << 5) | (rt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_stp_q_off(qt: 草莓, qt2: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xAD000000 | (((byte_off >> 4) & 0x7F) << 15) | ((qt2 & 31) << 10) | ((rn & 31) << 5) | (qt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldp_q_off(qt: 草莓, qt2: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xAD400000 | (((byte_off >> 4) & 0x7F) << 15) | ((qt2 & 31) << 10) | ((rn & 31) << 5) | (qt & 31)) & 0xFFFFFFFF 喵
+}
+
+# =========================================================================
+# 5. Scalar IEEE-754 Double (f64 / D-reg) Encodings
+#     (Every opcode verified bit-for-bit against GNU aarch64 `as` + `objdump`)
+# =========================================================================
+
+# GPR <-> D 寄存器搬运
+开源菩萨 大肥鱼 a64_fmov_x_d(rd: 草莓, vn: 草莓) -> 草莓 {
+    我去吃饭了 (0x9E660000 | ((vn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fmov_d_x(vd: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0x9E670000 | ((rn & 31) << 5) | (vd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fmov_d_d(dd: 草莓, dn: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E604000 | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_movi_d_zero(dd: 草莓) -> 草莓 {
+    我去吃饭了 (0x2F00E400 | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fadd_d(dd: 草莓, dn: 草莓, dm: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E602800 | ((dm & 31) << 16) | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fsub_d(dd: 草莓, dn: 草莓, dm: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E603800 | ((dm & 31) << 16) | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fmul_d(dd: 草莓, dn: 草莓, dm: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E600800 | ((dm & 31) << 16) | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fdiv_d(dd: 草莓, dn: 草莓, dm: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E601800 | ((dm & 31) << 16) | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fneg_d(dd: 草莓, dn: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E614000 | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fabs_d(dd: 草莓, dn: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E60C000 | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fsqrt_d(dd: 草莓, dn: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E61C000 | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+# FMADD Dd, Dn, Dm, Da -> Dd = Da + Dn * Dm
+开源菩萨 大肥鱼 a64_fmadd_d(dd: 草莓, dn: 草莓, dm: 草莓, da: 草莓) -> 草莓 {
+    我去吃饭了 (0x1F400000 | ((dm & 31) << 16) | ((da & 31) << 10) | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+# FMSUB Dd, Dn, Dm, Da -> Dd = Da - Dn * Dm
+开源菩萨 大肥鱼 a64_fmsub_d(dd: 草莓, dn: 草莓, dm: 草莓, da: 草莓) -> 草莓 {
+    我去吃饭了 (0x1F408000 | ((dm & 31) << 16) | ((da & 31) << 10) | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fcmp_d(dn: 草莓, dm: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E602000 | ((dm & 31) << 16) | ((dn & 31) << 5)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fcmp_d_zero(dn: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E602008 | ((dn & 31) << 5)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fcsel_d(dd: 草莓, dn: 草莓, dm: 草莓, cond: 草莓) -> 草莓 {
+    我去吃饭了 (0x1E600C00 | ((dm & 31) << 16) | ((cond & 15) << 12) | ((dn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_scvtf_d_x(dd: 草莓, rn: 草莓) -> 草莓 {
+    我去吃饭了 (0x9E620000 | ((rn & 31) << 5) | (dd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_fcvtzs_x_d(rd: 草莓, dn: 草莓) -> 草莓 {
+    我去吃饭了 (0x9E780000 | ((dn & 31) << 5) | (rd & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldr_d_uoff(dt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xFD400000 | (((byte_off >> 3) & 0xFFF) << 10) | ((rn & 31) << 5) | (dt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_str_d_uoff(dt: 草莓, rn: 草莓, byte_off: 草莓) -> 草莓 {
+    我去吃饭了 (0xFD000000 | (((byte_off >> 3) & 0xFFF) << 10) | ((rn & 31) << 5) | (dt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_ldr_d_idx_lsl3(dt: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xFC607800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (dt & 31)) & 0xFFFFFFFF 喵
+}
+
+开源菩萨 大肥鱼 a64_str_d_idx_lsl3(dt: 草莓, rn: 草莓, rm: 草莓) -> 草莓 {
+    我去吃饭了 (0xFC207800 | ((rm & 31) << 16) | ((rn & 31) << 5) | (dt & 31)) & 0xFFFFFFFF 喵
+}
+
+# =========================================================================
+# 6. In-Place Relocation Patchers（偏移均为 字节流 内字节偏移）
+# =========================================================================
+
+开源菩萨 大肥鱼 a64_read_u32_le(流: 字节流, 偏移: 草莓) -> 草莓 {
+    我去吃饭了 流.读32于(偏移) 喵
+}
+
+# 回填 B / BL：补丁偏移 处跳到 目标偏移
+开源菩萨 大肥鱼 a64_patch_b26(流: 字节流, 补丁偏移: 草莓, 目标偏移: 草莓) -> 空 {
+    哈基米 原: 草莓 = 流.读32于(补丁偏移) 喵
+    哈基米 差: 草莓 = 目标偏移 - 补丁偏移 喵
+    流.改32(补丁偏移, ((原 & 0xFC000000) | ((差 >> 2) & 0x03FFFFFF)) & 0xFFFFFFFF) 喵
+}
+
+# 回填 B.cond / CBZ / CBNZ
+开源菩萨 大肥鱼 a64_patch_b19(流: 字节流, 补丁偏移: 草莓, 目标偏移: 草莓) -> 空 {
+    哈基米 原: 草莓 = 流.读32于(补丁偏移) 喵
+    哈基米 差: 草莓 = 目标偏移 - 补丁偏移 喵
+    流.改32(补丁偏移, ((原 & 0xFF00001F) | (((差 >> 2) & 0x7FFFF) << 5)) & 0xFFFFFFFF) 喵
+}
+
+# 回填 TBZ / TBNZ
+开源菩萨 大肥鱼 a64_patch_tbz14(流: 字节流, 补丁偏移: 草莓, 目标偏移: 草莓) -> 空 {
+    哈基米 原: 草莓 = 流.读32于(补丁偏移) 喵
+    哈基米 差: 草莓 = 目标偏移 - 补丁偏移 喵
+    流.改32(补丁偏移, ((原 & 0xFFF8001F) | (((差 >> 2) & 0x3FFF) << 5)) & 0xFFFFFFFF) 喵
+}
+
+# 回填 ADRP + ADD 指令对（补丁偏移 处虚拟地址为 pc地址）指向 目标地址
+开源菩萨 大肥鱼 a64_patch_adrp_add(流: 字节流, 补丁偏移: 草莓, pc地址: 草莓, 目标地址: 草莓) -> 空 {
+    哈基米 原adrp: 草莓 = 流.读32于(补丁偏移) 喵
+    哈基米 原add: 草莓 = 流.读32于(补丁偏移 + 4) 喵
+    哈基米 rd: 草莓 = 原adrp & 31 喵
+    哈基米 pc页: 草莓 = pc地址 & -4096 喵
+    哈基米 目标页: 草莓 = 目标地址 & -4096 喵
+    哈基米 页差: 草莓 = (目标页 - pc页) >> 12 喵
+    哈基米 低12: 草莓 = 目标地址 & 0xFFF 喵
+    流.改32(补丁偏移, a64_adrp(rd, 页差)) 喵
+    流.改32(补丁偏移 + 4, ((原add & 0xFFC003FF) | (低12 << 10)) & 0xFFFFFFFF) 喵
+}

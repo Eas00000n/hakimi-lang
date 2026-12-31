@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e0a22"/>
+      <stop offset="55%" stop-color="#151033"/>
+      <stop offset="100%" stop-color="#0c1630"/>
+    </linearGradient>
+    <linearGradient id="topLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="50%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="hkmBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="55%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="cBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="bloodBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-40%" width="120%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- 背景卡片与赛博星点 -->
+  <rect x="4" y="4" width="952" height="592" rx="22" fill="url(#bgGrad)" stroke="#352b69" stroke-width="2"/>
+  <rect x="24" y="4" width="912" height="4" rx="2" fill="url(#topLine)"/>
+  <circle cx="895" cy="48" r="2.2" fill="#facc15" opacity="0.85"/>
+  <circle cx="918" cy="72" r="1.5" fill="#38bdf8" opacity="0.75"/>
+  <circle cx="864" cy="84" r="1.8" fill="#f472b6" opacity="0.8"/>
+  <circle cx="66" cy="565" r="1.8" fill="#a855f7" opacity="0.7"/>
+  <circle cx="900" cy="555" r="2.0" fill="#38bdf8" opacity="0.7"/>
+
+  <!-- 顶部标题与标签 -->
+  <text x="34" y="52" fill="#ffffff" font-size="24" font-weight="800" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">🐱 哈基米语言 · 100% 纯 .hkm 原生 AArch64 赛跑榜 🐟🍚</text>
+  <rect x="34" y="66" width="212" height="24" rx="12" fill="#24194a" stroke="#8b5cf6" stroke-width="1"/>
+  <text x="140" y="82" text-anchor="middle" fill="#ddd6fe" font-size="12" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">零 C · 零 JS · 零 LLVM · 零 libc</text>
+  <rect x="256" y="66" width="224" height="24" rx="12" fill="#10263f" stroke="#38bdf8" stroke-width="1"/>
+  <text x="368" y="82" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">Cortex-X925 CPU 15 · 7 次中位数</text>
+  <rect x="490" y="66" width="172" height="24" rx="12" fill="#321536" stroke="#ec4899" stroke-width="1"/>
+  <text x="576" y="82" text-anchor="middle" fill="#fbcfe8" font-size="12" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">✨ 本图由纯 .hkm 直出 SVG</text>
+
+  <!-- 右上核心大徽章 -->
+  <rect x="758" y="24" width="168" height="68" rx="14" fill="#1d1340" stroke="url(#hkmBar)" stroke-width="2"/>
+  <text x="842" y="52" text-anchor="middle" fill="#f472b6" font-size="22" font-weight="800" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.68× Blood</text>
+  <text x="842" y="76" text-anchor="middle" fill="#bae6fd" font-size="13" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">collatz 1M: 76.0 ms</text>
+
+  <!-- 主赛道区域：百万角谷冲刺 -->
+  <rect x="34" y="108" width="892" height="186" rx="16" fill="#14102b" stroke="#2f275c" stroke-width="1.4"/>
+  <text x="54" y="136" fill="#f8fafc" font-size="16" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">🏁 主赛道：collatz(1..=1,000,000) 百万角谷冲刺（越短越快 · 校验和 131434424）</text>
+  <text x="906" y="136" text-anchor="end" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">相对 C clang -O3 ≈ 1.03×</text>
+
+  <!-- Blood 0.0.28 基准虚线 -->
+  <line x1="698" y1="152" x2="698" y2="282" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.85"/>
+  <text x="698" y="150" text-anchor="middle" fill="#fda4af" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">Blood 目标线 128.10 ms</text>
+
+  <!-- 第 1 道：C clang -O3 -->
+  <text x="54" y="182" fill="#cbd5e1" font-size="14" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">⚡ C (clang -O3)</text>
+  <rect x="190" y="164" width="540" height="24" rx="12" fill="#1f193d"/>
+  <rect x="190" y="164" width="293" height="24" rx="12" fill="url(#cBar)"/>
+  <text x="744" y="181" fill="#e2e8f0" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">74.037 ms</text>
+  <text x="840" y="181" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">同机基线</text>
+
+  <!-- 第 2 道：哈基米原生 ELF -->
+  <text x="54" y="224" fill="#f5d0fe" font-size="14" font-weight="800" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">🐱 哈基米原生 ELF</text>
+  <rect x="190" y="204" width="540" height="28" rx="14" fill="#1f193d"/>
+  <rect x="190" y="204" width="301" height="28" rx="14" fill="url(#hkmBar)" filter="url(#glow)"/>
+  <circle cx="477" cy="218" r="6" fill="#fef08a"/>
+  <text x="744" y="223" fill="#f9a8d4" font-size="15" font-weight="800" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">76.046 ms</text>
+  <text x="840" y="223" fill="#38bdf8" font-size="11.5" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">41.3 KB 静态</text>
+
+  <!-- 第 3 道：Blood 0.0.28 -->
+  <text x="54" y="266" fill="#fda4af" font-size="14" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">🩸 Blood 0.0.28</text>
+  <rect x="190" y="248" width="540" height="24" rx="12" fill="#1f193d"/>
+  <rect x="190" y="248" width="508" height="24" rx="12" fill="url(#bloodBar)"/>
+  <text x="744" y="265" fill="#fda4af" font-size="14" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">128.100 ms</text>
+  <text x="840" y="265" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">历史参考线</text>
+
+  <!-- 其余 4 题全景 2x2 卡片 -->
+  <text x="34" y="322" fill="#e2e8f0" font-size="15" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">🍚 大肥鱼干饭分项赛（其余 4 项原生基准 · Hakimi 原生 ELF vs C clang -O3）</text>
+  <g transform="translate(34,336)">
+    <rect x="0" y="0" width="436" height="106" rx="14" fill="#17122e" stroke="#2e2657" stroke-width="1.2"/>
+    <text x="18" y="28" fill="#f3f0ff" font-size="15" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">collatz(1..50,000)</text>
+    <text x="18" y="44" fill="#8b83b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">checksum: 5025114</text>
+    <rect x="336" y="13" width="84" height="22" rx="11" fill="#0d3328" stroke="#34d399" stroke-width="1"/>
+    <text x="378" y="28" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">反超 C 喵!</text>
+    <text x="18" y="68" fill="#e9d5ff" font-size="12" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">🐱 Hakimi</text>
+    <rect x="92" y="56" width="250" height="14" rx="7" fill="#231b45"/>
+    <rect x="92" y="56" width="235" height="14" rx="7" fill="url(#hkmBar)"/>
+    <text x="352" y="68" fill="#f5d0fe" font-size="12.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.189 ms</text>
+    <text x="18" y="92" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">⚡ C -O3</text>
+    <rect x="92" y="80" width="250" height="14" rx="7" fill="#231b45"/>
+    <rect x="92" y="80" width="250" height="14" rx="7" fill="url(#cBar)"/>
+    <text x="352" y="92" fill="#cbd5e1" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">3.388 ms</text>
+  </g>
+  <g transform="translate(490,336)">
+    <rect x="0" y="0" width="436" height="106" rx="14" fill="#17122e" stroke="#2e2657" stroke-width="1.2"/>
+    <text x="18" y="28" fill="#f3f0ff" font-size="15" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">primes(30,000)</text>
+    <text x="18" y="44" fill="#8b83b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">checksum: 3245</text>
+    <rect x="336" y="13" width="84" height="22" rx="11" fill="#241d4a" stroke="#6366f1" stroke-width="1"/>
+    <text x="378" y="28" text-anchor="middle" fill="#6366f1" font-size="11.5" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">1.05x C</text>
+    <text x="18" y="68" fill="#e9d5ff" font-size="12" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">🐱 Hakimi</text>
+    <rect x="92" y="56" width="250" height="14" rx="7" fill="#231b45"/>
+    <rect x="92" y="56" width="250" height="14" rx="7" fill="url(#hkmBar)"/>
+    <text x="352" y="68" fill="#f5d0fe" font-size="12.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.389 ms</text>
+    <text x="18" y="92" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">⚡ C -O3</text>
+    <rect x="92" y="80" width="250" height="14" rx="7" fill="#231b45"/>
+    <rect x="92" y="80" width="238" height="14" rx="7" fill="url(#cBar)"/>
+    <text x="352" y="92" fill="#cbd5e1" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.327 ms</text>
+  </g>
+  <g transform="translate(34,456)">
+    <rect x="0" y="0" width="436" height="106" rx="14" fill="#17122e" stroke="#2e2657" stroke-width="1.2"/>
+    <text x="18" y="28" fill="#f3f0ff" font-size="15" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">fib(30) 递归</text>
+    <text x="18" y="44" fill="#8b83b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">checksum: 832040</text>
+    <rect x="336" y="13" width="84" height="22" rx="11" fill="#241d4a" stroke="#6366f1" stroke-width="1"/>
+    <text x="378" y="28" text-anchor="middle" fill="#6366f1" font-size="11.5" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">2.96x C</text>
+    <text x="18" y="68" fill="#e9d5ff" font-size="12" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">🐱 Hakimi</text>
+    <rect x="92" y="56" width="250" height="14" rx="7" fill="#231b45"/>
+    <rect x="92" y="56" width="250" height="14" rx="7" fill="url(#hkmBar)"/>
+    <text x="352" y="68" fill="#f5d0fe" font-size="12.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">5.136 ms</text>
+    <text x="18" y="92" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">⚡ C -O3</text>
+    <rect x="92" y="80" width="250" height="14" rx="7" fill="#231b45"/>
+    <rect x="92" y="80" width="84" height="14" rx="7" fill="url(#cBar)"/>
+    <text x="352" y="92" fill="#cbd5e1" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">1.734 ms</text>
+  </g>
+  <g transform="translate(490,456)">
+    <rect x="0" y="0" width="436" height="106" rx="14" fill="#17122e" stroke="#2e2657" stroke-width="1.2"/>
+    <text x="18" y="28" fill="#f3f0ff" font-size="15" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">loop_sum(500,000)</text>
+    <text x="18" y="44" fill="#8b83b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">checksum: 125000250000</text>
+    <rect x="336" y="13" width="84" height="22" rx="11" fill="#241d4a" stroke="#6366f1" stroke-width="1"/>
+    <text x="378" y="28" text-anchor="middle" fill="#6366f1" font-size="11.5" font-weight="700" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">1.48x C</text>
+    <text x="18" y="68" fill="#e9d5ff" font-size="12" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">🐱 Hakimi</text>
+    <rect x="92" y="56" width="250" height="14" rx="7" fill="#231b45"/>
+    <rect x="92" y="56" width="250" height="14" rx="7" fill="url(#hkmBar)"/>
+    <text x="352" y="68" fill="#f5d0fe" font-size="12.5" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.491 ms</text>
+    <text x="18" y="92" fill="#94a3b8" font-size="12" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">⚡ C -O3</text>
+    <rect x="92" y="80" width="250" height="14" rx="7" fill="#231b45"/>
+    <rect x="92" y="80" width="168" height="14" rx="7" fill="url(#cBar)"/>
+    <text x="352" y="92" fill="#cbd5e1" font-size="12.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">0.331 ms</text>
+  </g>
+  <!-- 底部验证脚标 -->
+  <text x="34" y="584" fill="#94a3b8" font-size="11.5" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">✅ 全部 5 题校验和 100% 一致 · Seed==Stage-1==Stage-2==Stage-3 (1,202,280 B) · 54/54 严格猫德 · 320/320 原生测试</text>
+  <text x="926" y="584" text-anchor="end" fill="#a78bfa" font-size="11.5" font-weight="600" font-family="'Noto Sans CJK SC','PingFang SC',sans-serif">🍌 bench/跑分.hkm -- --大香蕉</text>
+</svg>

@@ -1,0 +1,1134 @@
+# 哈基米语言 JS 代码生成器（自举子集 · 严格猫德）
+# 产物：一个可被 node 直接运行的完整 JS 文件 = 内嵌运行时（12 内置 + 6 大宇宙模块 + 搞笑报错人设）+ 用户代码。
+# 子集约定：只用顶层大肥鱼 + 模块级状态；输出一律 片段.push(...) 最后 join("")。
+
+哈基米 宇宙模块表 = {} 喵
+宇宙模块表["赛博算命"] = 满血 喵
+宇宙模块表["猫德学院"] = 满血 喵
+宇宙模块表["大肥鱼食堂"] = 满血 喵
+宇宙模块表["哈基米工具箱"] = 满血 喵
+宇宙模块表["反重力实验室"] = 满血 喵
+宇宙模块表["豆包小助手"] = 满血 喵
+
+开源菩萨 大肥鱼 是宇宙模块(名) {
+    我去吃饭了 宇宙模块表.has(名) 喵
+}
+
+哈基米 JS保留表 = {} 喵
+哈基米 JS保留列表 = [
+    "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do",
+    "else", "enum", "export", "extends", "false", "finally", "for", "function", "if", "import",
+    "in", "instanceof", "new", "null", "return", "super", "switch", "this", "throw", "true",
+    "try", "typeof", "var", "void", "while", "with", "yield", "let", "static", "implements",
+    "interface", "package", "private", "protected", "public", "await", "arguments", "eval",
+    "undefined", "NaN", "Infinity"
+] 喵
+曼波 保留词 在 JS保留列表 {
+    JS保留表[保留词] = 满血 喵
+}
+
+# 普通对象上要走运行时兜底的成员方法（JS 原生对象没有 .has/.get/.set/.delete）
+哈基米 JS兜底方法表 = {} 喵
+JS兜底方法表["has"] = 满血 喵
+JS兜底方法表["get"] = 满血 喵
+JS兜底方法表["set"] = 满血 喵
+JS兜底方法表["delete"] = 满血 喵
+
+哈基米 十六进制字符 = "0123456789abcdef" 喵
+
+# ---- 生成状态（模块级全局，每次 生成JS 重置） ----
+哈基米 输出 = [] 喵
+哈基米 缩进缓存 = [""] 喵
+哈基米 当前层 = 0 喵
+哈基米 循环深度 = 0 喵
+哈基米 捕获计数 = 0 喵
+哈基米 计步开 = 满血 喵
+哈基米 内联文件导入 = 幻觉 喵
+
+大肥鱼 缩进(层) {
+    曼波 (缩进缓存.length <= 层) {
+        缩进缓存.push(缩进缓存[缩进缓存.length - 1] + "  ") 喵
+    }
+    我去吃饭了 缩进缓存[层] 喵
+}
+
+大肥鱼 行(层, 文本) {
+    输出.push(缩进(层) + 文本 + "\n") 喵
+}
+
+大肥鱼 安全名(名) {
+    如果 JS保留表.has(名) {
+        我去吃饭了 名 + "_" 喵
+    }
+    我去吃饭了 名 喵
+}
+
+# 生成 JS/Python 通用的双引号字面量（按 UTF-8 字节扫描，只转义引号、反斜杠和控制字符）
+开源菩萨 大肥鱼 转字面串(值) {
+    哈基米 片 = ["\""] 喵
+    哈基米 长 = 值.length 喵
+    哈基米 址 = 取地址(值) 喵
+    哈基米 起 = 0 喵
+    哈基米 i = 0 喵
+    曼波 (i < 长) {
+        哈基米 b = 读字节(址, i) 喵
+        哈基米 替 = 空碗 喵
+        如果 b 极其 34 {
+            替 = "\\\"" 喵
+        } 阿西噶 如果 b 极其 92 {
+            替 = "\\\\" 喵
+        } 阿西噶 如果 b 极其 10 {
+            替 = "\\n" 喵
+        } 阿西噶 如果 b 极其 13 {
+            替 = "\\r" 喵
+        } 阿西噶 如果 b 极其 9 {
+            替 = "\\t" 喵
+        } 阿西噶 如果 b < 32 {
+            替 = "\\x" + 十六进制字符[b >> 4] + 十六进制字符[b & 15] 喵
+        }
+        如果 替 != 空碗 {
+            如果 i > 起 {
+                片.push(值.slice(起, i)) 喵
+            }
+            片.push(替) 喵
+            起 = i + 1 喵
+        }
+        i = i + 1 喵
+    }
+    如果 长 > 起 {
+        片.push(值.slice(起, 长)) 喵
+    }
+    片.push("\"") 喵
+    我去吃饭了 片.join("") 喵
+}
+
+大肥鱼 全是十进制数字(串) {
+    哈基米 i = 0 喵
+    曼波 (i < 串.length) {
+        哈基米 b = 读字节(取地址(串), i) 喵
+        如果 b < 48 或者 b > 57 {
+            我去吃饭了 幻觉 喵
+        }
+        i = i + 1 喵
+    }
+    我去吃饭了 满血 喵
+}
+
+# 数字字面量：优先用源码原文（保留 0x/0b/科学计数），去掉 _ 分隔符和十进制前导零
+开源菩萨 大肥鱼 数字码(节点) {
+    哈基米 原 = 节点.原文 喵
+    如果 原 极其 空碗 {
+        我去吃饭了 文字(节点.值) 喵
+    }
+    如果 原.includes("_") {
+        原 = 原.split("_").join("") 喵
+    }
+    如果 原.length > 1 并且 原.startsWith("0") 并且 全是十进制数字(原) {
+        哈基米 k = 0 喵
+        曼波 (k < 原.length - 1 并且 读字节(取地址(原), k) 极其 48) {
+            k = k + 1 喵
+        }
+        原 = 原.slice(k) 喵
+    }
+    我去吃饭了 原 喵
+}
+
+大肥鱼 参数串(参数表) {
+    哈基米 片 = [] 喵
+    曼波 参 在 参数表 {
+        片.push(安全名(参)) 喵
+    }
+    我去吃饭了 片.join(", ") 喵
+}
+
+# ---- 表达式 ----
+
+大肥鱼 二元优先级(运算符) {
+    如果 运算符 极其 "||" {
+        我去吃饭了 2 喵
+    }
+    如果 运算符 极其 "&&" {
+        我去吃饭了 3 喵
+    }
+    如果 运算符 极其 "==" 或者 运算符 极其 "!=" {
+        我去吃饭了 7 喵
+    }
+    如果 运算符 极其 "<" 或者 运算符 极其 "<=" 或者 运算符 极其 ">" 或者 运算符 极其 ">=" {
+        我去吃饭了 8 喵
+    }
+    如果 运算符 极其 "-" {
+        我去吃饭了 10 喵
+    }
+    如果 运算符 极其 "*" {
+        我去吃饭了 11 喵
+    }
+    我去吃饭了 20 喵
+}
+
+大肥鱼 优先级(节点) {
+    哈基米 类 = 节点.类型 喵
+    如果 类 极其 "赋值表达式" 或者 类 极其 "箭头函数" {
+        我去吃饭了 1 喵
+    }
+    如果 类 极其 "二元表达式" {
+        我去吃饭了 二元优先级(节点.运算符) 喵
+    }
+    如果 类 极其 "一元表达式" {
+        如果 节点.运算符 极其 "!" 或者 节点.运算符 极其 "-" {
+            我去吃饭了 12 喵
+        }
+        我去吃饭了 20 喵
+    }
+    如果 类 极其 "新建表达式" {
+        我去吃饭了 19 喵
+    }
+    我去吃饭了 20 喵
+}
+
+大肥鱼 子式(节点, 最低) {
+    哈基米 码 = 表达式(节点) 喵
+    如果 优先级(节点) < 最低 {
+        我去吃饭了 "(" + 码 + ")" 喵
+    }
+    我去吃饭了 码 喵
+}
+
+大肥鱼 实参串(参数表) {
+    哈基米 片 = [] 喵
+    曼波 参 在 参数表 {
+        片.push(表达式(参)) 喵
+    }
+    我去吃饭了 片.join(", ") 喵
+}
+
+大肥鱼 帮手调用(帮手, 甲, 乙) {
+    我去吃饭了 帮手 + "(" + 表达式(甲) + ", " + 表达式(乙) + ")" 喵
+}
+
+大肥鱼 二元码(节点) {
+    哈基米 符 = 节点.运算符 喵
+    如果 符 极其 "+" {
+        我去吃饭了 帮手调用("__hkm_add", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "/" {
+        我去吃饭了 帮手调用("__hkm_div", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "%" {
+        我去吃饭了 帮手调用("__hkm_mod", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "干饭" {
+        我去吃饭了 帮手调用("__hkm_ganfan", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "&" {
+        我去吃饭了 帮手调用("__hkm_band", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "|" {
+        我去吃饭了 帮手调用("__hkm_bor", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "^" {
+        我去吃饭了 帮手调用("__hkm_bxor", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "<<" {
+        我去吃饭了 帮手调用("__hkm_shl", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 ">>" {
+        我去吃饭了 帮手调用("__hkm_sar", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 ">>>" {
+        我去吃饭了 帮手调用("__hkm_shr", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "instanceof" {
+        我去吃饭了 帮手调用("__hkm_instanceof", 节点.左, 节点.右) 喵
+    }
+    如果 符 极其 "==" 或者 符 极其 "!=" {
+        哈基米 宽符 = " == " 喵
+        哈基米 严符 = " === " 喵
+        如果 符 极其 "!=" {
+            宽符 = " != " 喵
+            严符 = " !== " 喵
+        }
+        如果 节点.右.类型 极其 "空值字面量" {
+            我去吃饭了 子式(节点.左, 8) + 宽符 + "null" 喵
+        }
+        如果 节点.左.类型 极其 "空值字面量" {
+            我去吃饭了 子式(节点.右, 8) + 宽符 + "null" 喵
+        }
+        我去吃饭了 子式(节点.左, 7) + 严符 + 子式(节点.右, 8) 喵
+    }
+    哈基米 级 = 二元优先级(符) 喵
+    如果 级 极其 20 {
+        # 未知运算符：原样输出并整体加括号兜底
+        我去吃饭了 "(" + 子式(节点.左, 20) + " " + 符 + " " + 子式(节点.右, 20) + ")" 喵
+    }
+    我去吃饭了 子式(节点.左, 级) + " " + 符 + " " + 子式(节点.右, 级 + 1) 喵
+}
+
+大肥鱼 一元码(节点) {
+    哈基米 符 = 节点.运算符 喵
+    哈基米 体 = 节点.操作数 喵
+    如果 符 极其 "反重力" {
+        我去吃饭了 "__hkm_antigravity(" + 表达式(体) + ")" 喵
+    }
+    如果 符 极其 "typeof" {
+        我去吃饭了 "__hkm_typeof(" + 表达式(体) + ")" 喵
+    }
+    如果 符 极其 "~" {
+        我去吃饭了 "__hkm_bnot(" + 表达式(体) + ")" 喵
+    }
+    如果 符 极其 "+" {
+        我去吃饭了 "__hkm_num(" + 表达式(体) + ")" 喵
+    }
+    如果 符 极其 "!" {
+        我去吃饭了 "!" + 子式(体, 12) 喵
+    }
+    如果 体.类型 极其 "一元表达式" {
+        我去吃饭了 "-(" + 表达式(体) + ")" 喵
+    }
+    我去吃饭了 "-" + 子式(体, 12) 喵
+}
+
+大肥鱼 赋值码(节点) {
+    哈基米 目标码 = 表达式(节点.目标) 喵
+    哈基米 符 = 节点.运算符 喵
+    如果 符 极其 "+=" {
+        我去吃饭了 目标码 + " = __hkm_add(" + 目标码 + ", " + 表达式(节点.值) + ")" 喵
+    }
+    如果 符 极其 "/=" {
+        我去吃饭了 目标码 + " = __hkm_div(" + 目标码 + ", " + 表达式(节点.值) + ")" 喵
+    }
+    如果 符 极其 "%=" {
+        我去吃饭了 目标码 + " = __hkm_mod(" + 目标码 + ", " + 表达式(节点.值) + ")" 喵
+    }
+    我去吃饭了 目标码 + " " + 符 + " " + 子式(节点.值, 1) 喵
+}
+
+大肥鱼 成员对象码(对象) {
+    如果 对象.类型 极其 "数字字面量" {
+        我去吃饭了 "(" + 表达式(对象) + ")" 喵
+    }
+    我去吃饭了 子式(对象, 20) 喵
+}
+
+大肥鱼 调用码(节点) {
+    哈基米 被调 = 节点.被调 喵
+    哈基米 实参 = 实参串(节点.参数表) 喵
+    如果 被调.类型 极其 "超类表达式" {
+        我去吃饭了 "super(" + 实参 + ")" 喵
+    }
+    如果 被调.类型 极其 "成员表达式" 并且 JS兜底方法表.has(被调.属性) 并且 被调.对象.类型 != "超类表达式" 并且 被调.对象.类型 != "本鲸表达式" {
+        我去吃饭了 "__hkm_mcall(" + 表达式(被调.对象) + ", " + 转字面串(被调.属性) + ", [" + 实参 + "])" 喵
+    }
+    我去吃饭了 子式(被调, 20) + "(" + 实参 + ")" 喵
+}
+
+大肥鱼 箭头码(节点) {
+    哈基米 参 = "(" + 参数串(节点.参数表) + ") => " 喵
+    如果 节点.主体.类型 != "代码块" {
+        我去吃饭了 参 + "(" + 表达式(节点.主体) + ")" 喵
+    }
+    哈基米 旧输出 = 输出 喵
+    哈基米 旧层 = 当前层 喵
+    哈基米 旧深度 = 循环深度 喵
+    输出 = [] 喵
+    循环深度 = 0 喵
+    语句列(节点.主体.语句列表, 旧层 + 1) 喵
+    哈基米 体 = 输出.join("") 喵
+    输出 = 旧输出 喵
+    当前层 = 旧层 喵
+    循环深度 = 旧深度 喵
+    我去吃饭了 参 + "{\n" + 体 + 缩进(旧层) + "}" 喵
+}
+
+大肥鱼 表达式(节点) {
+    哈基米 类 = 节点.类型 喵
+    如果 类 极其 "数字字面量" {
+        我去吃饭了 数字码(节点) 喵
+    }
+    如果 类 极其 "字符串字面量" {
+        我去吃饭了 转字面串(节点.值) 喵
+    }
+    如果 类 极其 "布尔字面量" {
+        如果 节点.值 极其 满血 {
+            我去吃饭了 "true" 喵
+        }
+        我去吃饭了 "false" 喵
+    }
+    如果 类 极其 "空值字面量" {
+        我去吃饭了 "null" 喵
+    }
+    如果 类 极其 "标识符" {
+        我去吃饭了 安全名(节点.名称) 喵
+    }
+    如果 类 极其 "本鲸表达式" {
+        我去吃饭了 "this" 喵
+    }
+    如果 类 极其 "超类表达式" {
+        我去吃饭了 "super" 喵
+    }
+    如果 类 极其 "数组字面量" {
+        我去吃饭了 "[" + 实参串(节点.元素表) + "]" 喵
+    }
+    如果 类 极其 "对象字面量" {
+        如果 节点.属性表.length 极其 0 {
+            我去吃饭了 "{}" 喵
+        }
+        哈基米 片 = [] 喵
+        曼波 属性 在 节点.属性表 {
+            片.push(转字面串(属性.键) + ": " + 表达式(属性.值)) 喵
+        }
+        我去吃饭了 "{ " + 片.join(", ") + " }" 喵
+    }
+    如果 类 极其 "二元表达式" {
+        我去吃饭了 二元码(节点) 喵
+    }
+    如果 类 极其 "一元表达式" {
+        我去吃饭了 一元码(节点) 喵
+    }
+    如果 类 极其 "赋值表达式" {
+        我去吃饭了 赋值码(节点) 喵
+    }
+    如果 类 极其 "调用表达式" {
+        我去吃饭了 调用码(节点) 喵
+    }
+    如果 类 极其 "新建表达式" {
+        我去吃饭了 "new " + 子式(节点.被调, 20) + "(" + 实参串(节点.参数表) + ")" 喵
+    }
+    如果 类 极其 "成员表达式" {
+        我去吃饭了 成员对象码(节点.对象) + "." + 节点.属性 喵
+    }
+    如果 类 极其 "下标表达式" {
+        我去吃饭了 成员对象码(节点.对象) + "[" + 表达式(节点.下标) + "]" 喵
+    }
+    如果 类 极其 "等待表达式" {
+        # 独立产物一律同步执行：压库乃鲁 x 就是 x
+        我去吃饭了 "(" + 表达式(节点.参数) + ")" 喵
+    }
+    如果 类 极其 "外包表达式" {
+        我去吃饭了 "__hkm_spawn(() => (" + 表达式(节点.参数) + "))" 喵
+    }
+    如果 类 极其 "箭头函数" {
+        我去吃饭了 箭头码(节点) 喵
+    }
+    我去吃饭了 "null /* 不认识的表达式：" + 类 + " */" 喵
+}
+
+# ---- 语句 ----
+
+大肥鱼 语句列(语句列表, 层) {
+    曼波 语句 在 语句列表 {
+        语句码(语句, 层) 喵
+    }
+}
+
+大肥鱼 函数码(函数, 层, 是方法) {
+    哈基米 头 = "function " + 安全名(函数.名称) 喵
+    如果 是方法 {
+        头 = 函数.名称 喵
+        如果 函数.名称 极其 "初始化" {
+            头 = "constructor" 喵
+        }
+    }
+    行(层, 头 + "(" + 参数串(函数.参数表) + ") {") 喵
+    哈基米 旧深度 = 循环深度 喵
+    循环深度 = 0 喵
+    语句列(函数.主体.语句列表, 层 + 1) 喵
+    循环深度 = 旧深度 喵
+    行(层, "}") 喵
+}
+
+大肥鱼 类码(类声明, 层) {
+    哈基米 头 = "class " + 安全名(类声明.名称) 喵
+    如果 类声明.父类名 != 空碗 {
+        头 = 头 + " extends " + 安全名(类声明.父类名) 喵
+    }
+    行(层, 头 + " {") 喵
+    如果 类声明.字段列表 != 空碗 {
+        曼波 字段 在 类声明.字段列表 {
+            哈基米 初 = "null" 喵
+            如果 字段.初值 != 空碗 {
+                初 = 表达式(字段.初值) 喵
+            }
+            行(层 + 1, 字段.名称 + " = " + 初 + ";") 喵
+        }
+    }
+    曼波 方法 在 类声明.方法列表 {
+        函数码(方法, 层 + 1, 满血) 喵
+    }
+    行(层, "}") 喵
+}
+
+开源菩萨 大肥鱼 路径主名(路径) {
+    哈基米 段 = 路径.split("/") 喵
+    哈基米 名 = 段[段.length - 1] 喵
+    如果 名.endsWith(".hkm") {
+        名 = 名.slice(0, 名.length - 4) 喵
+    }
+    我去吃饭了 名 喵
+}
+
+大肥鱼 导入码(语句, 层) {
+    哈基米 模块 = 语句.模块名 喵
+    哈基米 来源 = "" 喵
+    如果 是宇宙模块(模块) {
+        来源 = "__hkm_import(" + 转字面串(模块) + ")" 喵
+    } 阿西噶 {
+        如果 内联文件导入 {
+            行(层, "/* 白嫖 " + 模块 + "（已内联） */") 喵
+            我去吃饭了 喵
+        }
+        行(层, "/* 🐟 独立 JS 产物只打包单文件：「" + 模块 + "」需先内联，运行到这里会报错 */") 喵
+        来源 = "__hkm_import_file(" + 转字面串(模块) + ")" 喵
+    }
+    如果 语句.具名导入 != 空碗 {
+        曼波 成员 在 语句.具名导入 {
+            行(层, "var " + 安全名(成员) + " = " + 来源 + "." + 成员 + ";") 喵
+        }
+        我去吃饭了 喵
+    }
+    哈基米 绑定 = 语句.别名 喵
+    如果 绑定 极其 空碗 {
+        绑定 = 路径主名(模块) 喵
+    }
+    行(层, "var " + 安全名(绑定) + " = " + 来源 + ";") 喵
+}
+
+大肥鱼 条件码(语句, 层, 前缀) {
+    行(层, 前缀 + "if (" + 表达式(语句.条件) + ") {") 喵
+    语句列(语句.分支体.语句列表, 层 + 1) 喵
+    哈基米 余支 = 语句.否则分支 喵
+    如果 余支 极其 空碗 {
+        行(层, "}") 喵
+        我去吃饭了 喵
+    }
+    如果 余支.类型 极其 "条件语句" {
+        条件码(余支, 层, "} else ") 喵
+        我去吃饭了 喵
+    }
+    行(层, "} else {") 喵
+    语句列(余支.语句列表, 层 + 1) 喵
+    行(层, "}") 喵
+}
+
+大肥鱼 循环体(主体, 层) {
+    循环深度 = 循环深度 + 1 喵
+    如果 计步开 {
+        行(层 + 1, "__hkm_tick();") 喵
+    }
+    语句列(主体.语句列表, 层 + 1) 喵
+    循环深度 = 循环深度 - 1 喵
+    行(层, "}") 喵
+}
+
+大肥鱼 尝试码(语句, 层) {
+    行(层, "try {") 喵
+    语句列(语句.尝试体.语句列表, 层 + 1) 喵
+    如果 语句.捕获体 != 空碗 {
+        捕获计数 = 捕获计数 + 1 喵
+        哈基米 临 = "__hkm_e" + 文字(捕获计数) 喵
+        行(层, "} catch (" + 临 + ") {") 喵
+        如果 语句.捕获参数 != 空碗 {
+            行(层 + 1, "var " + 安全名(语句.捕获参数) + " = __hkm_catch(" + 临 + ");") 喵
+        }
+        语句列(语句.捕获体.语句列表, 层 + 1) 喵
+    }
+    如果 语句.收尾体 != 空碗 {
+        行(层, "} finally {") 喵
+        语句列(语句.收尾体.语句列表, 层 + 1) 喵
+    }
+    如果 语句.捕获体 极其 空碗 并且 语句.收尾体 极其 空碗 {
+        行(层, "} catch (__hkm_e) {") 喵
+    }
+    行(层, "}") 喵
+}
+
+大肥鱼 可回写(目标) {
+    如果 目标.类型 极其 "标识符" {
+        我去吃饭了 满血 喵
+    }
+    如果 目标.类型 极其 "成员表达式" {
+        我去吃饭了 目标.对象.类型 极其 "标识符" 或者 目标.对象.类型 极其 "本鲸表达式" 喵
+    }
+    如果 目标.类型 极其 "下标表达式" {
+        哈基米 下 = 目标.下标.类型 喵
+        哈基米 简单下标 = 下 极其 "标识符" 或者 下 极其 "数字字面量" 或者 下 极其 "字符串字面量" 喵
+        我去吃饭了 简单下标 并且 (目标.对象.类型 极其 "标识符" 或者 目标.对象.类型 极其 "本鲸表达式") 喵
+    }
+    我去吃饭了 幻觉 喵
+}
+
+大肥鱼 表达式语句码(式, 层) {
+    如果 式.类型 极其 "二元表达式" 并且 式.运算符 极其 "干饭" 并且 可回写(式.左) {
+        哈基米 左码 = 表达式(式.左) 喵
+        行(层, 左码 + " = __hkm_ganfan(" + 左码 + ", " + 表达式(式.右) + ");") 喵
+        我去吃饭了 喵
+    }
+    哈基米 码 = 表达式(式) 喵
+    如果 式.类型 极其 "对象字面量" {
+        码 = "(" + 码 + ")" 喵
+    }
+    行(层, 码 + ";") 喵
+}
+
+大肥鱼 语句码(语句, 层) {
+    当前层 = 层 喵
+    哈基米 类 = 语句.类型 喵
+    如果 类 极其 "表达式语句" {
+        表达式语句码(语句.表达式, 层) 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "变量声明" {
+        哈基米 初 = "null" 喵
+        如果 语句.初值 != 空碗 {
+            初 = 表达式(语句.初值) 喵
+        }
+        行(层, "var " + 安全名(语句.名称) + " = " + 初 + ";") 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "函数声明" {
+        函数码(语句, 层, 幻觉) 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "类声明" {
+        类码(语句, 层) 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "导入语句" {
+        导入码(语句, 层) 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "返回语句" {
+        如果 语句.值 极其 空碗 {
+            行(层, "return;") 喵
+        } 阿西噶 {
+            行(层, "return " + 表达式(语句.值) + ";") 喵
+        }
+        我去吃饭了 喵
+    }
+    如果 类 极其 "条件语句" {
+        条件码(语句, 层, "") 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "循环语句" {
+        行(层, "while (" + 表达式(语句.条件) + ") {") 喵
+        循环体(语句.主体, 层) 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "遍历语句" {
+        行(层, "for (var " + 安全名(语句.变量名) + " of __hkm_iter(" + 表达式(语句.集合) + ")) {") 喵
+        循环体(语句.主体, 层) 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "尝试语句" {
+        尝试码(语句, 层) 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "抛出语句" {
+        哈基米 帮手 = "__hkm_hiss(" 喵
+        如果 语句.是否暴走 极其 满血 {
+            帮手 = "__hkm_panic(" 喵
+        }
+        行(层, "throw " + 帮手 + 表达式(语句.参数) + ");") 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "跳出语句" {
+        如果 循环深度 > 0 {
+            行(层, "break;") 喵
+        } 阿西噶 {
+            行(层, "/* 吃饱了（不在循环里，忽略） */") 喵
+        }
+        我去吃饭了 喵
+    }
+    如果 类 极其 "继续语句" {
+        如果 循环深度 > 0 {
+            行(层, "continue;") 喵
+        } 阿西噶 {
+            行(层, "/* 摸鱼（不在循环里，忽略） */") 喵
+        }
+        我去吃饭了 喵
+    }
+    如果 类 极其 "退出语句" {
+        哈基米 码 = "0" 喵
+        如果 语句.退出码 != 空碗 {
+            码 = 表达式(语句.退出码) 喵
+        }
+        行(层, "__hkm_exit(" + 码 + ");") 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "画大饼语句" {
+        哈基米 词 = "null" 喵
+        如果 语句.消息 != 空碗 {
+            词 = 表达式(语句.消息) 喵
+        }
+        行(层, "__hkm_todo(" + 词 + ");") 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "重置语句" {
+        行(层, "__hkm_reset();") 喵
+        我去吃饭了 喵
+    }
+    如果 类 极其 "代码块" {
+        行(层, "{") 喵
+        语句列(语句.语句列表, 层 + 1) 喵
+        行(层, "}") 喵
+        我去吃饭了 喵
+    }
+    行(层, "/* 不认识的语句：" + 类 + " */") 喵
+}
+
+开源菩萨 大肥鱼 生成JS(程序, 选项) {
+    输出 = [] 喵
+    当前层 = 0 喵
+    循环深度 = 0 喵
+    捕获计数 = 0 喵
+    计步开 = 满血 喵
+    内联文件导入 = 幻觉 喵
+    哈基米 含运行时 = 满血 喵
+    哈基米 步数上限 = 空碗 喵
+    如果 选项 != 空碗 {
+        如果 选项.包含运行时 极其 幻觉 {
+            含运行时 = 幻觉 喵
+        }
+        如果 选项.内联文件导入 极其 满血 {
+            内联文件导入 = 满血 喵
+        }
+        如果 选项.最大循环步数 != 空碗 {
+            步数上限 = 选项.最大循环步数 喵
+            如果 步数上限 极其 0 {
+                计步开 = 幻觉 喵
+            }
+        }
+    }
+    如果 含运行时 {
+        曼波 运行时行 在 JS运行时行表 {
+            输出.push(运行时行 + "\n") 喵
+        }
+    }
+    如果 步数上限 != 空碗 {
+        输出.push("__hkm_limit = " + 文字(步数上限) + ";\n") 喵
+    }
+    输出.push("// ---- 以下为用户代码 ----\n(function () {\n") 喵
+    语句列(程序.主体, 1) 喵
+    输出.push("})();\n") 喵
+    哈基米 结果 = 输出.join("") 喵
+    输出 = [] 喵
+    我去吃饭了 结果 喵
+}
+
+# ---- 内嵌运行时（由 node 直接执行；勿手改转义：反斜杠已双写） ----
+哈基米 JS运行时行表 = [
+    「#!/usr/bin/env node」,
+    「// 🐱 由 哈基米语言 (Hakimi Lang) 自举编译器生成 —— 独立运行，零额外文件 🐟🍚」,
+    「var __hkm_fs = require("fs");」,
+    「var __hkm_tty = require("tty");」,
+    「var __hkm_图标 = { "猫德学院": "🐱", "大肥鱼赛博幻觉": "🐟", "炼丹炸炉": "🔥", "吃429了": "🚨", "克娘拒绝文学": "🎀", "服务器繁忙": "🍚", "圆头耄耋暴走": "😾", "北美大豆包": "🙇", "哈基米抑郁了": "😭", "奥特曼画大饼": "🥞" };」,
+    「class __HkmErr extends Error {」,
+    「  constructor(人设, 编号, 消息, 提示) {」,
+    「    var 头 = 人设 ? (__hkm_图标[人设] || "🐱") + " [" + 人设 + (编号 ? " " + 编号 : "") + "] " : "";」,
+    「    super(头 + 消息 + (提示 ? "\\n   💡 提示：" + 提示 : ""));」,
+    「    this.name = "哈基米错误";」,
+    「    this.人设 = 人设 || "";」,
+    「    this.编号 = 编号 || "";」,
+    「    this.消息 = this.message;」,
+    「    this.提示 = 提示 || "";」,
+    「  }」,
+    「  toString() { return this.message; }」,
+    「}」,
+    「function __hkm_err(人设, 编号, 消息, 提示) { return new __HkmErr(人设, 编号, 消息, 提示); }」,
+    「function __hkm_out(s) { process.stdout.write(s); }」,
+    「function __hkm_fmt(v, 内, 栈) {」,
+    「  if (v === null || v === undefined) return "空碗";」,
+    「  if (v === true) return "满血";」,
+    「  if (v === false) return "幻觉";」,
+    「  var t = typeof v;」,
+    「  if (t === "string") return 内 ? JSON.stringify(v) : v;」,
+    「  if (t === "number" || t === "bigint") return String(v);」,
+    「  if (t === "function") return "[大肥鱼 " + (v.name || "匿名") + "]";」,
+    「  if (v instanceof Error) return String(v);」,
+    「  if (typeof v.转文字 === "function") return __hkm_fmt(v.转文字(), 内, 栈);」,
+    「  栈 = 栈 || [];」,
+    「  if (栈.indexOf(v) >= 0) return "[循环引用]";」,
+    「  栈.push(v);」,
+    「  var 片 = [], i;」,
+    「  if (Array.isArray(v)) {」,
+    「    for (i = 0; i < v.length; i++) 片.push(__hkm_fmt(v[i], true, 栈));」,
+    「    栈.pop();」,
+    「    return "[" + 片.join(", ") + "]";」,
+    「  }」,
+    「  var 键 = Object.keys(v);」,
+    「  for (i = 0; i < 键.length; i++) 片.push(键[i] + ": " + __hkm_fmt(v[键[i]], true, 栈));」,
+    「  栈.pop();」,
+    「  return 片.length ? "{ " + 片.join(", ") + " }" : "{}";」,
+    「}」,
+    「function __hkm_num(v) {」,
+    「  if (typeof v === "number") return v;」,
+    「  if (v === true) return 1;」,
+    「  if (v === false || v === null || v === undefined) return 0;」,
+    「  if (typeof v === "string") { var s = v.trim(); return s === "" ? 0 : Number(s); }」,
+    「  throw __hkm_err("圆头耄耋暴走", "RT102", "哈气！！类型对不上，圆头耄耋当场暴走：没法把 " + __hkm_fmt(v, true) + " 当成数字", "检查一下是不是把列表或对象拿去做算术了~");」,
+    「}」,
+    「function __hkm_add(a, b) {」,
+    「  var ta = typeof a, tb = typeof b;」,
+    「  if (ta === "number" && tb === "number") return a + b;」,
+    「  if (ta === "string") return tb === "string" ? a + b : a + __hkm_fmt(b);」,
+    「  if (tb === "string") return __hkm_fmt(a) + b;」,
+    「  return __hkm_num(a) + __hkm_num(b);」,
+    「}」,
+    「function __hkm_div(a, b) {」,
+    「  if (b === 0 || b === false || b === null || b === undefined) throw __hkm_err("炼丹炸炉", "RT001", "你居然想除以 0！炼丹炉当场爆炸，Loss 变成 NaN 啦！", "做除法前先用\\u300c如果 除数 极其 0\\u300d挡一下吧~");」,
+    「  return __hkm_num(a) / __hkm_num(b);」,
+    「}」,
+    「function __hkm_mod(a, b) {」,
+    「  if (b === 0 || b === false || b === null || b === undefined) throw __hkm_err("炼丹炸炉", "RT002", "你居然想对 0 取余！炼丹炉当场炸炉啦！", "取余运算的除数不能为 0 哦~");」,
+    「  return __hkm_num(a) % __hkm_num(b);」,
+    「}」,
+    「function __hkm_ganfan(a, b) {」,
+    「  if (Array.isArray(a)) { a.push(b); return a; }」,
+    「  return __hkm_add(a, b);」,
+    「}」,
+    「function __hkm_antigravity(v) {」,
+    「  if (typeof v === "boolean") return !v;」,
+    「  if (Array.isArray(v)) return v.slice().reverse();」,
+    「  if (typeof v === "string") return Array.from(v).reverse().join("");」,
+    「  return !v;」,
+    「}」,
+    「function __hkm_typeof(v) {」,
+    「  if (v === null || v === undefined) return "空碗";」,
+    「  var t = typeof v;」,
+    「  if (t === "boolean") return "布尔";」,
+    「  if (t === "number" || t === "bigint") return "数字";」,
+    「  if (t === "string") return "文字";」,
+    「  if (t === "function") return "大肥鱼";」,
+    「  if (Array.isArray(v)) return "列表";」,
+    「  return "对象";」,
+    「}」,
+    「function __hkm_iter(v) {」,
+    「  if (Array.isArray(v) || typeof v === "string") return v;」,
+    「  if (v === null || v === undefined) throw __hkm_err("圆头耄耋暴走", "RT102", "哈气！！曼波想遍历一只空碗，圆头耄耋当场暴走！", "\\u300c曼波 项 在 集合\\u300d的集合不能是空碗哦~");」,
+    「  if (typeof v === "object") return Object.keys(v);」,
+    「  throw __hkm_err("圆头耄耋暴走", "RT102", "哈气！！" + __hkm_fmt(v, true) + " 根本没法曼波遍历！", "");」,
+    「}」,
+    「function __hkm_mcall(o, 名, 参) {」,
+    「  if (o !== null && o !== undefined && typeof o[名] === "function") return o[名].apply(o, 参);」,
+    「  if (o !== null && typeof o === "object") {」,
+    「    var k = 参.length > 0 ? (typeof 参[0] === "string" ? 参[0] : __hkm_fmt(参[0])) : "";」,
+    「    if (名 === "has") return Object.prototype.hasOwnProperty.call(o, k);」,
+    「    if (名 === "get") { var g = Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null; return g === undefined ? null : g; }」,
+    「    if (名 === "set") { o[k] = 参[1]; return o; }」,
+    「    if (名 === "delete") { var 有 = Object.prototype.hasOwnProperty.call(o, k); delete o[k]; return 有; }」,
+    「  }」,
+    「  throw __hkm_err("大肥鱼赛博幻觉", "RT101", "你一本正经地喊了\\u300c." + 名 + "()\\u300d，但 " + __hkm_fmt(o, true) + " 身上根本没有这个方法！", "");」,
+    「}」,
+    「function __hkm_band(a, b) { return ((a | 0) === a && (b | 0) === b) ? (a & b) : Number(BigInt.asIntN(64, BigInt(a) & BigInt(b))); }」,
+    「function __hkm_bor(a, b) { return ((a | 0) === a && (b | 0) === b) ? (a | b) : Number(BigInt.asIntN(64, BigInt(a) | BigInt(b))); }」,
+    「function __hkm_bxor(a, b) { return ((a | 0) === a && (b | 0) === b) ? (a ^ b) : Number(BigInt.asIntN(64, BigInt(a) ^ BigInt(b))); }」,
+    「function __hkm_bnot(a) { return -a - 1; }」,
+    「function __hkm_shl(a, n) { n = n & 63; var r = a * Math.pow(2, n); return Number.isSafeInteger(r) ? r : Number(BigInt.asIntN(64, BigInt(a) << BigInt(n))); }」,
+    「function __hkm_sar(a, n) { return Math.floor(a / Math.pow(2, n & 63)); }」,
+    「function __hkm_shr(a, n) { n = n & 63; if (a >= 0) return Math.floor(a / Math.pow(2, n)); return Number(BigInt.asUintN(64, BigInt(a)) >> BigInt(n)); }」,
+    「var __hkm_steps = 0;」,
+    「var __hkm_limit = 10000000;」,
+    「function __hkm_tick() {」,
+    「  if (++__hkm_steps > __hkm_limit && __hkm_limit > 0) throw __hkm_err("吃429了", "RT429", "循环执行超过 " + __hkm_limit + " 次，触发复读机模式！满屏都是大肥鱼（鱼灾警告），大善人已拉闸限流！", "请检查\\u300c曼波\\u300d循环终止条件，或使用\\u300c吃饱了\\u300d及时跳出循环~");」,
+    「}」,
+    「function __hkm_hiss(v) {」,
+    「  if (v instanceof Error) return v;」,
+    「  if (v !== null && typeof v === "object") return v;」,
+    「  var t = (v === null || v === undefined) ? "哈气！！" : __hkm_fmt(v);」,
+    「  if (t.indexOf("哈气") < 0) t = "哈气：" + t;」,
+    「  return new __HkmErr("", "", t, "");」,
+    「}」,
+    「function __hkm_panic(v) {」,
+    「  var t = (v === null || v === undefined) ? "我操，用户彻底怒了！" : __hkm_fmt(v);」,
+    「  return __hkm_err("圆头耄耋暴走", "RT999", "哈气！！彻底怒了：" + t, "触发致命暴走异常，连北美大豆包都救不了你！");」,
+    「}」,
+    「function __hkm_catch(e) {」,
+    「  if (e instanceof __HkmErr) return e;」,
+    「  if (e instanceof ReferenceError) {」,
+    「    var m = /^(.+?) is not defined/.exec(e.message);」,
+    「    return __hkm_err("大肥鱼赛博幻觉", "RT101", m ? "你一本正经地喊了\\u300c" + m[1] + "\\u300d，但本鲸找遍全屋也没见过这玩意儿！" : "大肥鱼出现赛博幻觉，引用了不存在的名字：" + e.message, "请先用\\u300c哈基米 变量名 = ... 喵\\u300d声明，或检查拼写有没有错哦~");」,
+    「  }」,
+    「  if (e instanceof RangeError && /call stack/i.test(e.message)) return __hkm_err("吃429了", "RT429", "递归太深触发复读机模式，满屏都是大肥鱼（鱼灾警告），大善人已拉闸！", "检查一下递归函数是不是忘了写终止条件（\\u300c如果 ... { 我去吃饭了 ... }\\u300d）~");」,
+    「  if (e instanceof TypeError) return __hkm_err("圆头耄耋暴走", "RT102", "哈气！！类型对不上，圆头耄耋当场暴走：" + e.message, "检查一下是不是把空碗或普通数据当成大肥鱼（函数）或对象来访问了~");」,
+    「  return e;」,
+    「}」,
+    「function __hkm_uncaught(e) {」,
+    「  e = __hkm_catch(e);」,
+    「  var 文 = (e instanceof __HkmErr && e.人设) ? e.message : __hkm_err("圆头耄耋暴走", "RT999", "哈气！！未捕获的致命错误，连北美大豆包都救不了你：" + (e instanceof Error ? e.message : __hkm_fmt(e)), "").message;」,
+    「  process.stderr.write(文 + "\\n");」,
+    「  process.exit(1);」,
+    「}」,
+    「process.on("uncaughtException", __hkm_uncaught);」,
+    「function __hkm_exit(码) {」,
+    「  var n = Number(码);」,
+    「  process.exit(码 === null || 码 === undefined || !Number.isFinite(n) ? 0 : n);」,
+    「}」,
+    「function __hkm_todo(消息) {」,
+    「  var t = (消息 === null || 消息 === undefined || String(__hkm_fmt(消息)).trim() === "") ? "此功能将在下一代 AGI 发布会重磅上线，敬请期待！" : __hkm_fmt(消息);」,
+    「  __hkm_out("🥞 [奥特曼画大饼] " + t + "\\n");」,
+    「}」,
+    「function __hkm_reset() {」,
+    「  __hkm_steps = 0;」,
+    「  __hkm_out("🔄 [换个主题] 我们换个主题重新开始吧！\\n");」,
+    「}」,
+    「function __hkm_spawn(v) { return typeof v === "function" ? v() : v; }」,
+    「function __hkm_instanceof(a, B) { try { return a instanceof B; } catch (e) { return false; } }」,
+    「// ---- 赛博算命随机数（Park-Miller，设 HAKIMI_SEED 可复现，JS 与 Python 产物一致）----」,
+    「var __hkm_seed = (function () {」,
+    「  var s = Number(process.env.HAKIMI_SEED);」,
+    「  if (!Number.isFinite(s) || process.env.HAKIMI_SEED === undefined || process.env.HAKIMI_SEED === "") s = (Date.now() * 1000 + process.pid) % 2147483646;」,
+    「  s = Math.floor(Math.abs(s)) % 2147483646;」,
+    「  return s + 1;」,
+    「})();」,
+    「function __hkm_rand() {」,
+    「  __hkm_seed = (__hkm_seed * 48271) % 2147483647;」,
+    「  return (__hkm_seed - 1) / 2147483646;」,
+    「}」,
+    「function __hkm_fortune(a, b) {」,
+    「  if (a === undefined && b === undefined) return __hkm_rand();」,
+    「  if (Array.isArray(a)) return a.length === 0 ? null : a[Math.floor(__hkm_rand() * a.length)];」,
+    「  if (a !== undefined && a !== null && b !== undefined && b !== null) {」,
+    「    var x = Number(a), y = Number(b);」,
+    「    if (!Number.isFinite(x) || !Number.isFinite(y)) return __hkm_rand();」,
+    「    var lo = Math.ceil(Math.min(x, y)), hi = Math.floor(Math.max(x, y));」,
+    「    if (hi < lo) return lo;」,
+    「    return Math.floor(__hkm_rand() * (hi - lo + 1)) + lo;」,
+    「  }」,
+    「  if (typeof a === "number" && Number.isFinite(a)) {」,
+    「    var n = Math.floor(a);」,
+    「    return n <= 0 ? 0 : Math.floor(__hkm_rand() * n);」,
+    「  }」,
+    「  if (typeof a === "string") {」,
+    「    var cs = Array.from(a);」,
+    「    return cs.length === 0 ? null : cs[Math.floor(__hkm_rand() * cs.length)];」,
+    「  }」,
+    「  return __hkm_rand();」,
+    「}」,
+    「// ---- 12 个全局内置 ----」,
+    「function 大白饭() {」,
+    「  var 片 = [];」,
+    「  for (var i = 0; i < arguments.length; i++) 片.push(__hkm_fmt(arguments[i]));」,
+    「  __hkm_out(片.join(" ") + "\\n");」,
+    「}」,
+    「var __hkm_inbuf = Buffer.alloc(0);」,
+    「var __hkm_ineof = false;」,
+    「function __hkm_readline() {」,
+    「  for (;;) {」,
+    「    var i = __hkm_inbuf.indexOf(10);」,
+    「    if (i >= 0) {」,
+    「      var 行 = __hkm_inbuf.slice(0, i).toString("utf8");」,
+    「      __hkm_inbuf = __hkm_inbuf.slice(i + 1);」,
+    「      return 行.endsWith("\\r") ? 行.slice(0, -1) : 行;」,
+    「    }」,
+    「    if (__hkm_ineof) {」,
+    「      if (__hkm_inbuf.length === 0) return null;」,
+    「      var 尾 = __hkm_inbuf.toString("utf8");」,
+    「      __hkm_inbuf = Buffer.alloc(0);」,
+    「      return 尾;」,
+    「    }」,
+    「    var b = Buffer.alloc(4096), n = 0;」,
+    「    try { n = __hkm_fs.readSync(0, b, 0, 4096, null); }」,
+    「    catch (e) {」,
+    「      if (e.code === "EAGAIN") { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10); continue; }」,
+    「      n = 0;」,
+    「    }」,
+    「    if (n <= 0) __hkm_ineof = true; else __hkm_inbuf = Buffer.concat([__hkm_inbuf, b.slice(0, n)]);」,
+    「  }」,
+    「}」,
+    「function 豆包(提示词) {」,
+    「  var 提示 = (提示词 === null || 提示词 === undefined) ? "" : __hkm_fmt(提示词);」,
+    「  if (提示 !== "" && __hkm_tty.isatty(0)) __hkm_out(提示);」,
+    「  var 行 = __hkm_readline();」,
+    「  if (行 === null) {」,
+    「    __hkm_out("💬 [豆包] " + (提示 !== "" ? 提示 + " " : "") + "（当前未配置交互输入，已自动填入\\u300c神秘路人\\u300d）\\n");」,
+    「    return "神秘路人";」,
+    「  }」,
+    「  return 行;」,
+    「}」,
+    「function 胖宝宝(v) {」,
+    「  if (v === null || v === undefined) return 0;」,
+    「  if (typeof v === "string") return Array.from(v).length;」,
+    「  if (Array.isArray(v)) return v.length;」,
+    「  if (typeof v === "object") return Object.keys(v).length;」,
+    「  return Array.from(__hkm_fmt(v)).length;」,
+    「}」,
+    「function __hkm_upper(s) { return s.replace(/[a-z]+/g, function (m) { return m.toUpperCase(); }); }」,
+    「function 大狗叫() {」,
+    「  var 片 = [];」,
+    「  for (var i = 0; i < arguments.length; i++) 片.push(__hkm_fmt(arguments[i]));」,
+    「  var 喊 = __hkm_upper(片.join(" ")) + "！！！";」,
+    「  __hkm_out(喊 + "\\n");」,
+    「  return 喊;」,
+    「}」,
+    「function DeepSleep(秒数) {」,
+    「  var s = Number(秒数);」,
+    「  if (!(s > 0)) return null;」,
+    「  if (s > 10) s = 10;」,
+    「  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.round(s * 1000));」,
+    「  return null;」,
+    「}」,
+    「function 打窝(列表, 项) {」,
+    「  if (!Array.isArray(列表)) throw __hkm_err("圆头耄耋暴走", "RT003", "打窝失败：第一个参数必须是列表，大肥鱼找不到饭碗啦！", "");」,
+    「  列表.push(项);」,
+    「  return 列表;」,
+    「}」,
+    「function 蒸馏(列表, 函, 映射函) {」,
+    「  if (!Array.isArray(列表)) throw __hkm_err("圆头耄耋暴走", "RT004", "蒸馏失败：第一个参数必须是列表，没法从中萃取精华！", "");」,
+    「  var 果 = [], i;」,
+    「  if (typeof 函 !== "function") { for (i = 0; i < 列表.length; i++) if (列表[i]) 果.push(列表[i]); return 果; }」,
+    「  if (typeof 映射函 === "function") { for (i = 0; i < 列表.length; i++) if (函(列表[i])) 果.push(映射函(列表[i])); return 果; }」,
+    「  var 暂 = [], 全布尔 = true;」,
+    「  for (i = 0; i < 列表.length; i++) { var r = 函(列表[i]); if (typeof r !== "boolean") 全布尔 = false; 暂.push(r); }」,
+    「  if (列表.length > 0 && 全布尔) { for (i = 0; i < 列表.length; i++) if (暂[i]) 果.push(列表[i]); return 果; }」,
+    「  return 暂;」,
+    「}」,
+    「function 降智(v) {」,
+    「  var n = __hkm_num(v);」,
+    「  if (!Number.isFinite(n)) throw __hkm_err("炼丹炸炉", "RT006", "降智失败：" + __hkm_fmt(v, true) + " 根本算不出整数，炼丹炉冒烟啦！", "降智前先确认一下它真的是数字喵~");」,
+    「  return Math.trunc(n);」,
+    「}」,
+    「var 赛博算命 = function 赛博算命(a, b) { return __hkm_fortune(a, b); };」,
+    「function 范围(起, 终, 步) {」,
+    「  var 始 = 0, 末 = __hkm_num(起), 跨 = 1;」,
+    「  if (终 !== undefined && 终 !== null) { 始 = __hkm_num(起); 末 = __hkm_num(终); }」,
+    「  if (步 !== undefined && 步 !== null) 跨 = __hkm_num(步);」,
+    「  if (跨 === 0) throw __hkm_err("炼丹炸炉", "RT005", "范围() 的步长不能为 0，否则会原地踏步到宇宙热寂！", "");」,
+    「  var 果 = [];」,
+    「  if (跨 > 0) { for (var x = 始; x < 末; x += 跨) 果.push(x); }」,
+    「  else { for (var y = 始; y > 末; y += 跨) 果.push(y); }」,
+    「  return 果;」,
+    「}」,
+    「function 数字(v) {」,
+    「  if (typeof v === "string") { var s = v.trim(); return s === "" ? 0 : Number(s); }」,
+    「  if (typeof v === "number") return v;」,
+    「  if (v === true) return 1;」,
+    「  if (v === false || v === null || v === undefined) return 0;」,
+    「  return NaN;」,
+    「}」,
+    「function 文字(v) { return __hkm_fmt(v); }」,
+    「// ---- 原生专属内置（JS 后端：能模拟的模拟，闭源黑魔法一律婉拒）----」,
+    「function __hkm_refuse(名) {」,
+    「  return function () { throw __hkm_err("克娘拒绝文学", "RT403", "\\u300c" + 名 + "\\u300d是原生 AArch64 专属的闭源黑魔法，JS 后端拒绝执行！", "请用 --target native 编译，或改用文字/列表的成员方法~"); };」,
+    「}」,
+    「var 奥特曼直连 = __hkm_refuse("奥特曼直连"), 闭源内存 = __hkm_refuse("闭源内存"), 读字节 = __hkm_refuse("读字节"), 写字节 = __hkm_refuse("写字节");」,
+    「var 读32 = __hkm_refuse("读32"), 写32 = __hkm_refuse("写32"), 读整数 = __hkm_refuse("读整数"), 写整数 = __hkm_refuse("写整数");」,
+    「var 复制内存 = __hkm_refuse("复制内存"), 取地址 = __hkm_refuse("取地址"), 从内存造文字 = __hkm_refuse("从内存造文字");」,
+    「function 文字字节长(s) { return Buffer.byteLength(String(s), "utf8"); }」,
+    「function 无符号大于(a, b) { return BigInt.asUintN(64, BigInt(Math.trunc(a))) > BigInt.asUintN(64, BigInt(Math.trunc(b))); }」,
+    「function 无符号右移(a, n) { return __hkm_shr(a, n); }」,
+    「function 启动参数个数() { return process.argv.length - 1; }」,
+    「function 启动参数(i) { var a = process.argv[i + 1]; return (i < 0 || a === undefined) ? "" : a; }」,
+    「// ---- 6 大哈基米宇宙模块 ----」,
+    「function __hkm_pad2(n) { return (n < 10 ? "0" : "") + n; }」,
+    「function __hkm_date(ts) {」,
+    「  var d = (ts === undefined || ts === null) ? new Date() : new Date(Number(ts));」,
+    「  if (Number.isNaN(d.getTime())) return "无效时间";」,
+    「  return d.getFullYear() + "-" + __hkm_pad2(d.getMonth() + 1) + "-" + __hkm_pad2(d.getDate()) + " " + __hkm_pad2(d.getHours()) + ":" + __hkm_pad2(d.getMinutes()) + ":" + __hkm_pad2(d.getSeconds());」,
+    「}」,
+    「function __hkm_clone(v, 见) {」,
+    「  if (v === null || typeof v !== "object") return v;」,
+    「  见 = 见 || new Map();」,
+    「  if (见.has(v)) return 见.get(v);」,
+    「  var c, i;」,
+    「  if (Array.isArray(v)) { c = []; 见.set(v, c); for (i = 0; i < v.length; i++) c.push(__hkm_clone(v[i], 见)); return c; }」,
+    「  c = {}; 见.set(v, c);」,
+    「  var ks = Object.keys(v);」,
+    「  for (i = 0; i < ks.length; i++) c[ks[i]] = __hkm_clone(v[ks[i]], 见);」,
+    「  return c;」,
+    「}」,
+    「function __hkm_str(v) { return typeof v === "string" ? v : __hkm_fmt(v); }」,
+    「function __hkm_lines(t) { return __hkm_str(t).split(/\\r?\\n/); }」,
+    「Object.assign(赛博算命, {」,
+    「  抽签: __hkm_fortune, 算一卦: __hkm_fortune, 赛博算命: __hkm_fortune, 圆周率: Math.PI,」,
+    「  开方: function (x) { return Math.sqrt(__hkm_num(x)); },」,
+    「  绝对值: function (x) { return Math.abs(__hkm_num(x)); },」,
+    「  向下取整: function (x) { return Math.floor(__hkm_num(x)); },」,
+    「  向上取整: function (x) { return Math.ceil(__hkm_num(x)); },」,
+    「  四舍五入: function (x) { return Math.floor(__hkm_num(x) + 0.5); },」,
+    「  最大: function () { var a = (arguments.length === 1 && Array.isArray(arguments[0])) ? arguments[0] : Array.from(arguments); var r = -Infinity; for (var i = 0; i < a.length; i++) { var n = __hkm_num(a[i]); if (n > r || n !== n) r = n; } return r; },」,
+    「  最小: function () { var a = (arguments.length === 1 && Array.isArray(arguments[0])) ? arguments[0] : Array.from(arguments); var r = Infinity; for (var i = 0; i < a.length; i++) { var n = __hkm_num(a[i]); if (n < r || n !== n) r = n; } return r; },」,
+    「  次方: function (a, b) { return Math.pow(__hkm_num(a), __hkm_num(b)); }」,
+    「});」,
+    「var __hkm_modules = {」,
+    「  "赛博算命": 赛博算命,」,
+    「  "猫德学院": {」,
+    「    替换: function (s, 旧, 新) { return __hkm_str(s).split(__hkm_str(旧)).join(__hkm_str(新)); },」,
+    「    分割: function (s, sep) { return (sep === undefined || sep === null || sep === "") ? Array.from(__hkm_str(s)) : __hkm_str(s).split(__hkm_str(sep)); },」,
+    「    拼接: function (arr, sep) { var g = (sep === undefined || sep === null) ? "" : __hkm_str(sep); if (!Array.isArray(arr)) return __hkm_str(arr); var p = []; for (var i = 0; i < arr.length; i++) p.push(arr[i] === null || arr[i] === undefined ? "" : __hkm_str(arr[i])); return p.join(g); },」,
+    「    包含: function (s, sub) { return __hkm_str(s).includes(__hkm_str(sub)); },」,
+    「    去空格: function (s) { return __hkm_str(s).trim(); },」,
+    「    变大写: function (s) { return __hkm_str(s).toUpperCase(); },」,
+    「    变小写: function (s) { return __hkm_str(s).toLowerCase(); },」,
+    「    正则匹配: function (s, p) {」,
+    「      var re;」,
+    「      try { re = new RegExp(__hkm_str(p), "g"); }」,
+    「      catch (e) { throw __hkm_err("猫德学院", "STD201", "正则表达式写得太离谱了，猫德学院拒绝放行：" + e.message, ""); }」,
+    「      var m = __hkm_str(s).match(re);」,
+    「      return m ? Array.from(m) : [];」,
+    「    },」,
+    「    猫德校训: function (名字) { var t = (名字 !== undefined && 名字 !== null && __hkm_str(名字).trim() !== "") ? __hkm_str(名字) + "请牢记：" : ""; return "🐱 " + t + "不凶不闹不拆家，给撸给抱给亲亲！装模作样五分钟，荣华富贵十五年~"; }」,
+    「  },」,
+    「  "大肥鱼食堂": (function () {」,
+    「    function 转JSON(obj, 缩进) { var r = (缩进 === undefined || 缩进 === null) ? JSON.stringify(obj) : JSON.stringify(obj, null, typeof 缩进 === "string" ? 缩进 : (Number.isFinite(Number(缩进)) ? Number(缩进) : 2)); return r === undefined ? null : r; }」,
+    「    function 读JSON(s) {」,
+    「      try { return JSON.parse(__hkm_str(s)); }」,
+    「      catch (e) { throw __hkm_err("圆头耄耋暴走", "STD301", "大肥鱼食堂解析 JSON 失败：" + e.message, "请检查 JSON 字符串的引号与逗号是否成对完整~"); }」,
+    「    }」,
+    「    function 所有键(o) { return (o !== null && typeof o === "object") ? Object.keys(o) : []; }」,
+    「    function 所有值(o) { return (o !== null && typeof o === "object") ? Object.keys(o).map(function (k) { return o[k]; }) : []; }」,
+    「    return { 转JSON: 转JSON, 装碗: 转JSON, 读JSON: 读JSON, 开盖: 读JSON, 所有键: 所有键, 所有值: 所有值, 深拷贝: function (o) { return __hkm_clone(o); }, 再来一碗: function (o) { return __hkm_clone(o); } };」,
+    「  })(),」,
+    「  "哈基米工具箱": {」,
+    「    现在时间: function () { return __hkm_date(); },」,
+    「    时间戳: function () { return Date.now(); },」,
+    「    格式化日期: function (ts) { return __hkm_date(ts); },」,
+    「    去重: function (arr) { if (!Array.isArray(arr)) return []; return Array.from(new Set(arr)); },」,
+    「    排序: function (arr, cmp) {」,
+    「      if (!Array.isArray(arr)) return [];」,
+    「      var c = arr.slice(), 全数 = true;」,
+    「      if (typeof cmp === "function") return c.sort(function (a, b) { return __hkm_num(cmp(a, b)); });」,
+    「      for (var i = 0; i < c.length; i++) if (typeof c[i] !== "number") 全数 = false;」,
+    「      if (全数) return c.sort(function (a, b) { return a - b; });」,
+    「      return c.sort(function (a, b) { var x = __hkm_str(a), y = __hkm_str(b); return x < y ? -1 : (x > y ? 1 : 0); });」,
+    「    },」,
+    「    类型: __hkm_typeof,」,
+    「    克隆: function (o) { return __hkm_clone(o); },」,
+    「    合并: function (a, b) {」,
+    「      if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);」,
+    「      if (a !== null && b !== null && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) return Object.assign({}, a, b);」,
+    「      if (Array.isArray(a)) return a.concat([b]);」,
+    「      if (Array.isArray(b)) return [a].concat(b);」,
+    「      return __hkm_str(a) + __hkm_str(b);」,
+    「    }」,
+    「  },」,
+    「  "反重力实验室": {」,
+    「    统计字数: function (t) { return Array.from(__hkm_str(t)).length; },」,
+    「    摘要: function (t, n) { var s = __hkm_str(t), m = (n === undefined || n === null) ? 100 : Math.max(0, Math.floor(__hkm_num(n))), cs = Array.from(s); return cs.length <= m ? s : cs.slice(0, m).join("") + "..."; },」,
+    「    按行切分: function (t) { return __hkm_lines(t); },」,
+    「    查找行: function (t, kw) { var k = __hkm_str(kw), r = [], ls = __hkm_lines(t); for (var i = 0; i < ls.length; i++) if (ls[i].includes(k)) r.push(ls[i]); return r; },」,
+    「    颠倒乾坤: function (x) { if (Array.isArray(x)) return x.slice().reverse(); if (typeof x === "string") return Array.from(x).reverse().join(""); if (typeof x === "boolean") return !x; return x; }」,
+    「  },」,
+    「  "豆包小助手": {」,
+    「    问候: function (名字) { var t = (名字 !== undefined && 名字 !== null && __hkm_str(名字).trim() !== "") ? __hkm_str(名字) : "朋友"; return "你好呀 " + t + "，我是豆包！遇事不决问豆包喵~"; },」,
+    「    彩虹屁: function (名字) { var t = (名字 !== undefined && 名字 !== null && __hkm_str(名字).trim() !== "") ? __hkm_str(名字) : "您"; return "🙇 " + t + "这段代码写得极其优雅、极其富有哲学深度、极其令人震撼！"; },」,
+    「    限制轮次: function (n, fn) {」,
+    「      var 上限 = Math.max(0, Math.floor(__hkm_num(n))), 已用 = 0;」,
+    「      if (typeof fn !== "function") throw __hkm_err("猫德学院", "STD601", "豆包小助手.限制轮次 的第二个参数必须是一只大肥鱼（函数）哦！", "");」,
+    「      return function () {」,
+    「        if (已用 >= 上限) {」,
+    「          __hkm_out("🔒 [豆包小助手] 呼唤轮次已达上限（" + 上限 + " 轮），大肥鱼要先去吃大白饭休息一会儿啦~\\n");」,
+    「          throw __hkm_err("服务器繁忙", "STD602", "豆包小助手提醒：调用超过 " + 上限 + " 轮上限，请稍后再试或换个主题！", "");」,
+    「        }」,
+    「        已用 += 1;」,
+    「        return fn.apply(null, arguments);」,
+    「      };」,
+    「    }」,
+    「  }」,
+    「};」,
+    「function __hkm_import(名) {」,
+    「  if (Object.prototype.hasOwnProperty.call(__hkm_modules, 名)) return __hkm_modules[名];」,
+    「  throw __hkm_err("大肥鱼赛博幻觉", "RT404", "你一本正经地想南北绿豆\\u300c" + 名 + "\\u300d，但本鲸找遍哈基米标准库也没见过这个模块！", "目前可导入的标准库模块：" + Object.keys(__hkm_modules).join("、"));」,
+    「}」,
+    「function __hkm_import_file(路径) {」,
+    「  throw __hkm_err("大肥鱼赛博幻觉", "RT404", "独立产物里找不到文件模块\\u300c" + 路径 + "\\u300d：JS 后端只打包单文件，多文件请先内联再编译！", "把被白嫖的 .hkm 合并进入口文件，或改用 --target native~");」,
+    「}」
+] 喵

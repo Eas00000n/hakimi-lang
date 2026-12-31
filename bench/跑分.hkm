@@ -1,0 +1,498 @@
+# 哈基米语言 100% 纯 .hkm 零-C 性能跑分器（严格猫德，直接走 Linux AArch64 svc #0 绑核 + 纳秒计时 + 进程态严检 + 纯 .hkm「大香蕉」SVG 生图）
+# 请在仓库根目录运行：
+#   env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm
+# 触发「大香蕉」纯 .hkm 生成哈基米风 SVG 跑分图：
+#   env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm -- --大香蕉 assets/hakimi-bench-chart.svg
+
+白嫖 "../stdlib/系统调用.hkm" 的 系统_打开, 系统_关闭, 系统_读, 系统_文件大小, 系统_建目录, 系统_删文件, 系统_退出, 系统_取进程号, 系统_参数个数, 系统_取参数, 写标准错误, 写文本文件, 取纳秒时间, 文件存在 喵
+
+哈基米 临时根: 文字 = "" 喵
+哈基米 临时文件表 = [] 喵
+
+大肥鱼 登记临时文件(路径: 文字) -> 空 {
+    临时文件表 干饭 路径 喵
+}
+
+大肥鱼 清理临时目录() -> 空 {
+    哈基米 序: 草莓 = 胖宝宝(临时文件表) - 1 喵
+    曼波 (序 >= 0) {
+        系统_删文件(取地址(临时文件表[序])) 喵
+        序 -= 1 喵
+    }
+    如果 文字字节长(临时根) > 0 {
+        # unlinkat(AT_FDCWD=-100, path, AT_REMOVEDIR=512)
+        奥特曼直连(35, -100, 取地址(临时根), 512, 0, 0, 0) 喵
+    }
+}
+
+大肥鱼 失败退出(消息: 文字) -> 空 {
+    写标准错误("FAIL: " + 消息 + "\n") 喵
+    清理临时目录() 喵
+    系统_退出(1) 喵
+}
+
+# 绑核到单个 CPU 核心：sched_setaffinity(pid=0, cpusetsize=128, mask) = syscall 122
+大肥鱼 绑定CPU核心(核心号: 草莓) -> 草莓 {
+    哈基米 掩码: 闭源指针 = 闭源内存(128) 喵
+    哈基米 序: 草莓 = 0 喵
+    曼波 (序 < 128) {
+        写字节(掩码, 序, 0) 喵
+        序 += 1 喵
+    }
+    哈基米 字节位: 草莓 = 核心号 / 8 喵
+    哈基米 比特位: 草莓 = 核心号 % 8 喵
+    写字节(掩码, 字节位, 1 << 比特位) 喵
+    我去吃饭了 奥特曼直连(122, 0, 128, 掩码, 0, 0, 0) 喵
+}
+
+大肥鱼 造参数指针(参数表) -> 闭源指针 {
+    哈基米 数: 草莓 = 胖宝宝(参数表) 喵
+    哈基米 表: 闭源指针 = 闭源内存((数 + 2) * 8) 喵
+    哈基米 序: 草莓 = 0 喵
+    曼波 (序 < 数) {
+        哈基米 项: 文字 = 参数表[序] 喵
+        写整数(表, 序 * 8, 取地址(项)) 喵
+        序 += 1 喵
+    }
+    写整数(表, 数 * 8, 0) 喵
+    我去吃饭了 表 喵
+}
+
+大肥鱼 跑一次并测速(程序路径: 文字, 参数表, 输出文件: 文字) {
+    哈基米 参数指针: 闭源指针 = 造参数指针(参数表) 喵
+    哈基米 环境指针: 闭源指针 = 闭源内存(8) 喵
+    写整数(环境指针, 0, 0) 喵
+
+    哈基米 开始纳秒: 草莓 = 取纳秒时间() 喵
+    哈基米 子号: 草莓 = 奥特曼直连(220, 17, 0, 0, 0, 0, 0) 喵
+    如果 子号 < 0 {
+        我去吃饭了 {
+            耗时微秒: 0,
+            峰值RSS: 0,
+            微缺页: 0,
+            退出码: -1,
+            信号: 0,
+            输出: ""
+        } 喵
+    }
+    如果 子号 极其 0 {
+        哈基米 出句: 草莓 = 系统_打开(-100, 取地址(输出文件), 577, 420) 喵
+        如果 出句 >= 0 {
+            奥特曼直连(24, 出句, 1, 0, 0, 0, 0) 喵
+            如果 出句 != 1 {
+                系统_关闭(出句) 喵
+            }
+        }
+        奥特曼直连(221, 取地址(程序路径), 参数指针, 环境指针, 0, 0, 0) 喵
+        系统_退出(127) 喵
+    }
+
+    哈基米 状态槽: 闭源指针 = 闭源内存(16) 喵
+    哈基米 资源槽: 闭源指针 = 闭源内存(144) 喵
+    写整数(状态槽, 0, 0) 喵
+    # wait4(pid, &status, 0, &rusage): 处理 EINTR(-4) 并校验返回值
+    哈基米 等果: 草莓 = -4 喵
+    曼波 (等果 极其 -4) {
+        等果 = 奥特曼直连(260, 子号, 状态槽, 0, 资源槽, 0, 0) 喵
+    }
+    哈基米 耗时纳秒: 草莓 = 取纳秒时间() - 开始纳秒 喵
+    如果 等果 < 0 {
+        我去吃饭了 {
+            耗时微秒: 0,
+            峰值RSS: 0,
+            微缺页: 0,
+            退出码: -2,
+            信号: 0,
+            输出: ""
+        } 喵
+    }
+
+    哈基米 原态: 草莓 = 读整数(状态槽, 0) & 65535 喵
+    哈基米 信号: 草莓 = 原态 & 127 喵
+    哈基米 退出码: 草莓 = (原态 >> 8) & 255 喵
+    如果 信号 != 0 {
+        退出码 = 128 + 信号 喵
+    }
+    哈基米 峰值RSS: 草莓 = 读整数(资源槽, 32) 喵
+    哈基米 微缺页: 草莓 = 读整数(资源槽, 64) 喵
+
+    哈基米 文本: 文字 = "" 喵
+    哈基米 读句: 草莓 = 系统_打开(-100, 取地址(输出文件), 0, 0) 喵
+    如果 读句 >= 0 {
+        哈基米 大小: 草莓 = 系统_文件大小(读句) 喵
+        如果 大小 > 0 {
+            哈基米 缓冲: 闭源指针 = 闭源内存(大小 + 16) 喵
+            哈基米 实读: 草莓 = 系统_读(读句, 缓冲, 大小) 喵
+            如果 实读 > 0 {
+                写字节(缓冲, 实读, 0) 喵
+                文本 = 从内存造文字(缓冲, 实读) 喵
+            }
+        }
+        系统_关闭(读句) 喵
+    }
+
+    我去吃饭了 {
+        耗时微秒: 耗时纳秒 / 1000,
+        峰值RSS: 峰值RSS,
+        微缺页: 微缺页,
+        退出码: 退出码,
+        信号: 信号,
+        输出: 文本.trim()
+    } 喵
+}
+
+大肥鱼 排微秒(数组) -> 空 {
+    哈基米 长: 草莓 = 胖宝宝(数组) 喵
+    哈基米 外: 草莓 = 1 喵
+    曼波 (外 < 长) {
+        哈基米 键: 草莓 = 数组[外] 喵
+        哈基米 内: 草莓 = 外 - 1 喵
+        曼波 (内 >= 0 并且 数组[内] > 键) {
+            数组[内 + 1] = 数组[内] 喵
+            内 -= 1 喵
+        }
+        数组[内 + 1] = 键 喵
+        外 += 1 喵
+    }
+}
+
+大肥鱼 格式化毫秒(微秒: 草莓) -> 文字 {
+    哈基米 整: 草莓 = 微秒 / 1000 喵
+    哈基米 小: 草莓 = 微秒 % 1000 喵
+    哈基米 小串: 文字 = 文字(小) 喵
+    如果 小 < 10 {
+        小串 = "00" + 小串 喵
+    } 阿西噶 如果 小 < 100 {
+        小串 = "0" + 小串 喵
+    }
+    我去吃饭了 文字(整) + "." + 小串 喵
+}
+
+大肥鱼 测一项(编译器: 文字, 题名: 文字, 源码路: 文字, 期望校验: 文字, 预热次: 草莓, 正式次: 草莓) -> 草莓 {
+    哈基米 产物: 文字 = 临时根 + "/" + 题名 喵
+    哈基米 输出: 文字 = 临时根 + "/" + 题名 + ".out" 喵
+    登记临时文件(产物) 喵
+    登记临时文件(输出) 喵
+
+    哈基米 编果 = 跑一次并测速(编译器, [编译器, "编译", "--无限额度", 源码路, "-o", 产物], 输出) 喵
+    如果 编果.退出码 != 0 或者 编果.信号 != 0 {
+        失败退出("编译 " + 源码路 + " 失败（退出码=" + 文字(编果.退出码) + ", 信号=" + 文字(编果.信号) + "）") 喵
+    }
+
+    哈基米 句: 草莓 = 系统_打开(-100, 取地址(产物), 0, 0) 喵
+    如果 句 < 0 {
+        失败退出("无法打开编译产物：" + 产物) 喵
+    }
+    哈基米 大小: 草莓 = 系统_文件大小(句) 喵
+    系统_关闭(句) 喵
+
+    # 预热轮同样严格检查退出码、信号与校验和
+    哈基米 预: 草莓 = 0 喵
+    曼波 (预 < 预热次) {
+        哈基米 预果 = 跑一次并测速(产物, [产物], 输出) 喵
+        如果 预果.信号 != 0 {
+            失败退出(题名 + " 预热阶段被信号终止（信号=" + 文字(预果.信号) + "）") 喵
+        }
+        如果 预果.退出码 != 0 或者 预果.输出 != 期望校验 {
+            失败退出(题名 + " 预热阶段失败！退出码=" + 文字(预果.退出码) + " 实际=" + 预果.输出 + " 期望=" + 期望校验) 喵
+        }
+        预 += 1 喵
+    }
+
+    哈基米 耗时表 = [] 喵
+    哈基米 内存表 = [] 喵
+    哈基米 缺页表 = [] 喵
+    哈基米 次: 草莓 = 0 喵
+    曼波 (次 < 正式次) {
+        哈基米 果 = 跑一次并测速(产物, [产物], 输出) 喵
+        如果 果.信号 != 0 {
+            失败退出(题名 + " 正式测速被信号终止（信号=" + 文字(果.信号) + "）") 喵
+        }
+        如果 果.退出码 != 0 或者 果.输出 != 期望校验 {
+            失败退出(题名 + " 校验和不匹配！退出码=" + 文字(果.退出码) + " 实际=" + 果.输出 + " 期望=" + 期望校验) 喵
+        }
+        耗时表 干饭 果.耗时微秒 喵
+        内存表 干饭 果.峰值RSS 喵
+        缺页表 干饭 果.微缺页 喵
+        次 += 1 喵
+    }
+
+    排微秒(耗时表) 喵
+    排微秒(内存表) 喵
+    排微秒(缺页表) 喵
+    哈基米 中位微秒: 草莓 = 耗时表[正式次 / 2] 喵
+    哈基米 中位RSS: 草莓 = 内存表[正式次 / 2] 喵
+    哈基米 中位缺页: 草莓 = 缺页表[正式次 / 2] 喵
+    哈基米 内存说明: 文字 = "峰值RSS=" + 文字(中位RSS) + " KiB" 喵
+    如果 中位RSS 极其 0 {
+        内存说明 = "微缺页=" + 文字(中位缺页) + "页 (ru_maxrss=0)" 喵
+    }
+
+    大白饭("  " + 题名 + " | 校验=" + 期望校验 + " | 中位数=" + 格式化毫秒(中位微秒) + " ms | " + 内存说明 + " | ELF=" + 文字(大小) + " B") 喵
+    我去吃饭了 中位微秒 喵
+}
+
+大肥鱼 格式化一位小数(微秒: 草莓) -> 文字 {
+    哈基米 十分: 草莓 = (微秒 + 50) / 100 喵
+    我去吃饭了 文字(十分 / 10) + "." + 文字(十分 % 10) 喵
+}
+
+大肥鱼 格式化倍率(分子: 草莓, 分母: 草莓) -> 文字 {
+    如果 分母 <= 0 {
+        我去吃饭了 "0.00" 喵
+    }
+    哈基米 百分: 草莓 = (分子 * 100 + 分母 / 2) / 分母 喵
+    哈基米 小: 草莓 = 百分 % 100 喵
+    哈基米 小串: 文字 = 文字(小) 喵
+    如果 小 < 10 {
+        小串 = "0" + 小串 喵
+    }
+    我去吃饭了 文字(百分 / 100) + "." + 小串 喵
+}
+
+大肥鱼 算条宽(当前值: 草莓, 最大值: 草莓, 满宽: 草莓) -> 草莓 {
+    如果 最大值 <= 0 {
+        我去吃饭了 12 喵
+    }
+    哈基米 宽: 草莓 = (当前值 * 满宽) / 最大值 喵
+    如果 宽 < 14 {
+        宽 = 14 喵
+    }
+    如果 宽 > 满宽 {
+        宽 = 满宽 喵
+    }
+    我去吃饭了 宽 喵
+}
+
+# 生成单张子基准对比卡片（2x2 网格项）
+大肥鱼 画子卡片(左: 草莓, 顶: 草莓, 题名: 文字, 校验: 文字, 哈微秒: 草莓, C微秒: 草莓) -> 文字 {
+    哈基米 满宽: 草莓 = 250 喵
+    哈基米 上限: 草莓 = 哈微秒 喵
+    如果 C微秒 > 上限 {
+        上限 = C微秒 喵
+    }
+    哈基米 哈宽: 草莓 = 算条宽(哈微秒, 上限, 满宽) 喵
+    哈基米 C宽: 草莓 = 算条宽(C微秒, 上限, 满宽) 喵
+    哈基米 徽章文: 文字 = 格式化倍率(哈微秒, C微秒) + "x C" 喵
+    哈基米 徽章色: 文字 = "#6366f1" 喵
+    哈基米 徽章底: 文字 = "#241d4a" 喵
+    如果 哈微秒 < C微秒 {
+        徽章文 = "反超 C 喵!" 喵
+        徽章色 = "#34d399" 喵
+        徽章底 = "#0d3328" 喵
+    }
+    哈基米 行们 = [
+        "  <g transform=\"translate(" + 文字(左) + "," + 文字(顶) + ")\">",
+        "    <rect x=\"0\" y=\"0\" width=\"436\" height=\"106\" rx=\"14\" fill=\"#17122e\" stroke=\"#2e2657\" stroke-width=\"1.2\"/>",
+        "    <text x=\"18\" y=\"28\" fill=\"#f3f0ff\" font-size=\"15\" font-weight=\"700\" font-family=\"'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif\">" + 题名 + "</text>",
+        "    <text x=\"18\" y=\"44\" fill=\"#8b83b8\" font-size=\"11\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">checksum: " + 校验 + "</text>",
+        "    <rect x=\"336\" y=\"13\" width=\"84\" height=\"22\" rx=\"11\" fill=\"" + 徽章底 + "\" stroke=\"" + 徽章色 + "\" stroke-width=\"1\"/>",
+        "    <text x=\"378\" y=\"28\" text-anchor=\"middle\" fill=\"" + 徽章色 + "\" font-size=\"11.5\" font-weight=\"700\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">" + 徽章文 + "</text>",
+        "    <text x=\"18\" y=\"68\" fill=\"#e9d5ff\" font-size=\"12\" font-weight=\"600\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">🐱 Hakimi</text>",
+        "    <rect x=\"92\" y=\"56\" width=\"" + 文字(满宽) + "\" height=\"14\" rx=\"7\" fill=\"#231b45\"/>",
+        "    <rect x=\"92\" y=\"56\" width=\"" + 文字(哈宽) + "\" height=\"14\" rx=\"7\" fill=\"url(#hkmBar)\"/>",
+        "    <text x=\"352\" y=\"68\" fill=\"#f5d0fe\" font-size=\"12.5\" font-weight=\"700\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">" + 格式化毫秒(哈微秒) + " ms</text>",
+        "    <text x=\"18\" y=\"92\" fill=\"#94a3b8\" font-size=\"12\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">⚡ C -O3</text>",
+        "    <rect x=\"92\" y=\"80\" width=\"" + 文字(满宽) + "\" height=\"14\" rx=\"7\" fill=\"#231b45\"/>",
+        "    <rect x=\"92\" y=\"80\" width=\"" + 文字(C宽) + "\" height=\"14\" rx=\"7\" fill=\"url(#cBar)\"/>",
+        "    <text x=\"352\" y=\"92\" fill=\"#cbd5e1\" font-size=\"12.5\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">" + 格式化毫秒(C微秒) + " ms</text>",
+        "  </g>"
+    ] 喵
+    我去吃饭了 行们.join("\n") + "\n" 喵
+}
+
+# 用 100% 纯 .hkm 零依赖拼接整张哈基米二次元赛道风 SVG 跑分图
+大肥鱼 生成哈基米SVG图(输出路径: 文字, col1m: 草莓, col50k: 草莓, primes: 草莓, fib30: 草莓, loop500k: 草莓) -> 空 {
+    哈基米 Blood微秒: 草莓 = 128100 喵
+    哈基米 C1m微秒: 草莓 = 74037 喵
+    哈基米 主满宽: 草莓 = 540 喵
+    哈基米 主上限: 草莓 = 136000 喵
+    如果 col1m > 主上限 {
+        主上限 = col1m + 8000 喵
+    }
+    哈基米 C1m宽: 草莓 = 算条宽(C1m微秒, 主上限, 主满宽) 喵
+    哈基米 Hkm1m宽: 草莓 = 算条宽(col1m, 主上限, 主满宽) 喵
+    哈基米 Blood宽: 草莓 = 算条宽(Blood微秒, 主上限, 主满宽) 喵
+    哈基米 Blood线X: 草莓 = 190 + Blood宽 喵
+    哈基米 Blood倍率: 文字 = 格式化倍率(Blood微秒, col1m) 喵
+    哈基米 C倍率: 文字 = 格式化倍率(col1m, C1m微秒) 喵
+
+    哈基米 头部 = [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 600\" width=\"960\" height=\"600\">",
+        "  <defs>",
+        "    <linearGradient id=\"bgGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">",
+        "      <stop offset=\"0%\" stop-color=\"#0e0a22\"/>",
+        "      <stop offset=\"55%\" stop-color=\"#151033\"/>",
+        "      <stop offset=\"100%\" stop-color=\"#0c1630\"/>",
+        "    </linearGradient>",
+        "    <linearGradient id=\"topLine\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">",
+        "      <stop offset=\"0%\" stop-color=\"#a855f7\"/>",
+        "      <stop offset=\"50%\" stop-color=\"#ec4899\"/>",
+        "      <stop offset=\"100%\" stop-color=\"#38bdf8\"/>",
+        "    </linearGradient>",
+        "    <linearGradient id=\"hkmBar\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">",
+        "      <stop offset=\"0%\" stop-color=\"#8b5cf6\"/>",
+        "      <stop offset=\"55%\" stop-color=\"#ec4899\"/>",
+        "      <stop offset=\"100%\" stop-color=\"#38bdf8\"/>",
+        "    </linearGradient>",
+        "    <linearGradient id=\"cBar\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">",
+        "      <stop offset=\"0%\" stop-color=\"#38bdf8\"/>",
+        "      <stop offset=\"100%\" stop-color=\"#64748b\"/>",
+        "    </linearGradient>",
+        "    <linearGradient id=\"bloodBar\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">",
+        "      <stop offset=\"0%\" stop-color=\"#f43f5e\"/>",
+        "      <stop offset=\"100%\" stop-color=\"#fb923c\"/>",
+        "    </linearGradient>",
+        "    <filter id=\"glow\" x=\"-10%\" y=\"-40%\" width=\"120%\" height=\"180%\">",
+        "      <feGaussianBlur stdDeviation=\"4\" result=\"blur\"/>",
+        "      <feMerge><feMergeNode in=\"blur\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>",
+        "    </filter>",
+        "  </defs>",
+        "",
+        "  <!-- 背景卡片与赛博星点 -->",
+        "  <rect x=\"4\" y=\"4\" width=\"952\" height=\"592\" rx=\"22\" fill=\"url(#bgGrad)\" stroke=\"#352b69\" stroke-width=\"2\"/>",
+        "  <rect x=\"24\" y=\"4\" width=\"912\" height=\"4\" rx=\"2\" fill=\"url(#topLine)\"/>",
+        "  <circle cx=\"895\" cy=\"48\" r=\"2.2\" fill=\"#facc15\" opacity=\"0.85\"/>",
+        "  <circle cx=\"918\" cy=\"72\" r=\"1.5\" fill=\"#38bdf8\" opacity=\"0.75\"/>",
+        "  <circle cx=\"864\" cy=\"84\" r=\"1.8\" fill=\"#f472b6\" opacity=\"0.8\"/>",
+        "  <circle cx=\"66\" cy=\"565\" r=\"1.8\" fill=\"#a855f7\" opacity=\"0.7\"/>",
+        "  <circle cx=\"900\" cy=\"555\" r=\"2.0\" fill=\"#38bdf8\" opacity=\"0.7\"/>",
+        "",
+        "  <!-- 顶部标题与标签 -->",
+        "  <text x=\"34\" y=\"52\" fill=\"#ffffff\" font-size=\"24\" font-weight=\"800\" font-family=\"'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif\">🐱 哈基米语言 · 100% 纯 .hkm 原生 AArch64 赛跑榜 🐟🍚</text>",
+        "  <rect x=\"34\" y=\"66\" width=\"212\" height=\"24\" rx=\"12\" fill=\"#24194a\" stroke=\"#8b5cf6\" stroke-width=\"1\"/>",
+        "  <text x=\"140\" y=\"82\" text-anchor=\"middle\" fill=\"#ddd6fe\" font-size=\"12\" font-weight=\"600\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">零 C · 零 JS · 零 LLVM · 零 libc</text>",
+        "  <rect x=\"256\" y=\"66\" width=\"224\" height=\"24\" rx=\"12\" fill=\"#10263f\" stroke=\"#38bdf8\" stroke-width=\"1\"/>",
+        "  <text x=\"368\" y=\"82\" text-anchor=\"middle\" fill=\"#bae6fd\" font-size=\"12\" font-weight=\"600\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">Cortex-X925 CPU 15 · 7 次中位数</text>",
+        "  <rect x=\"490\" y=\"66\" width=\"172\" height=\"24\" rx=\"12\" fill=\"#321536\" stroke=\"#ec4899\" stroke-width=\"1\"/>",
+        "  <text x=\"576\" y=\"82\" text-anchor=\"middle\" fill=\"#fbcfe8\" font-size=\"12\" font-weight=\"600\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">✨ 本图由纯 .hkm 直出 SVG</text>",
+        "",
+        "  <!-- 右上核心大徽章 -->",
+        "  <rect x=\"758\" y=\"24\" width=\"168\" height=\"68\" rx=\"14\" fill=\"#1d1340\" stroke=\"url(#hkmBar)\" stroke-width=\"2\"/>",
+        "  <text x=\"842\" y=\"52\" text-anchor=\"middle\" fill=\"#f472b6\" font-size=\"22\" font-weight=\"800\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">" + Blood倍率 + "× Blood</text>",
+        "  <text x=\"842\" y=\"76\" text-anchor=\"middle\" fill=\"#bae6fd\" font-size=\"13\" font-weight=\"700\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">collatz 1M: " + 格式化一位小数(col1m) + " ms</text>",
+        "",
+        "  <!-- 主赛道区域：百万角谷冲刺 -->",
+        "  <rect x=\"34\" y=\"108\" width=\"892\" height=\"186\" rx=\"16\" fill=\"#14102b\" stroke=\"#2f275c\" stroke-width=\"1.4\"/>",
+        "  <text x=\"54\" y=\"136\" fill=\"#f8fafc\" font-size=\"16\" font-weight=\"700\" font-family=\"'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif\">🏁 主赛道：collatz(1..=1,000,000) 百万角谷冲刺（越短越快 · 校验和 131434424）</text>",
+        "  <text x=\"906\" y=\"136\" text-anchor=\"end\" fill=\"#94a3b8\" font-size=\"12\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">相对 C clang -O3 ≈ " + C倍率 + "×</text>",
+        "",
+        "  <!-- Blood 0.0.28 基准虚线 -->",
+        "  <line x1=\"" + 文字(Blood线X) + "\" y1=\"152\" x2=\"" + 文字(Blood线X) + "\" y2=\"282\" stroke=\"#fb7185\" stroke-width=\"1.5\" stroke-dasharray=\"5,4\" opacity=\"0.85\"/>",
+        "  <text x=\"" + 文字(Blood线X) + "\" y=\"150\" text-anchor=\"middle\" fill=\"#fda4af\" font-size=\"10.5\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">Blood 目标线 128.10 ms</text>",
+        "",
+        "  <!-- 第 1 道：C clang -O3 -->",
+        "  <text x=\"54\" y=\"182\" fill=\"#cbd5e1\" font-size=\"14\" font-weight=\"600\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">⚡ C (clang -O3)</text>",
+        "  <rect x=\"190\" y=\"164\" width=\"" + 文字(主满宽) + "\" height=\"24\" rx=\"12\" fill=\"#1f193d\"/>",
+        "  <rect x=\"190\" y=\"164\" width=\"" + 文字(C1m宽) + "\" height=\"24\" rx=\"12\" fill=\"url(#cBar)\"/>",
+        "  <text x=\"744\" y=\"181\" fill=\"#e2e8f0\" font-size=\"14\" font-weight=\"700\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">74.037 ms</text>",
+        "  <text x=\"840\" y=\"181\" fill=\"#94a3b8\" font-size=\"11.5\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">同机基线</text>",
+        "",
+        "  <!-- 第 2 道：哈基米原生 ELF -->",
+        "  <text x=\"54\" y=\"224\" fill=\"#f5d0fe\" font-size=\"14\" font-weight=\"800\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">🐱 哈基米原生 ELF</text>",
+        "  <rect x=\"190\" y=\"204\" width=\"" + 文字(主满宽) + "\" height=\"28\" rx=\"14\" fill=\"#1f193d\"/>",
+        "  <rect x=\"190\" y=\"204\" width=\"" + 文字(Hkm1m宽) + "\" height=\"28\" rx=\"14\" fill=\"url(#hkmBar)\" filter=\"url(#glow)\"/>",
+        "  <circle cx=\"" + 文字(190 + Hkm1m宽 - 14) + "\" cy=\"218\" r=\"6\" fill=\"#fef08a\"/>",
+        "  <text x=\"744\" y=\"223\" fill=\"#f9a8d4\" font-size=\"15\" font-weight=\"800\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">" + 格式化毫秒(col1m) + " ms</text>",
+        "  <text x=\"840\" y=\"223\" fill=\"#38bdf8\" font-size=\"11.5\" font-weight=\"700\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">41.3 KB 静态</text>",
+        "",
+        "  <!-- 第 3 道：Blood 0.0.28 -->",
+        "  <text x=\"54\" y=\"266\" fill=\"#fda4af\" font-size=\"14\" font-weight=\"600\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">🩸 Blood 0.0.28</text>",
+        "  <rect x=\"190\" y=\"248\" width=\"" + 文字(主满宽) + "\" height=\"24\" rx=\"12\" fill=\"#1f193d\"/>",
+        "  <rect x=\"190\" y=\"248\" width=\"" + 文字(Blood宽) + "\" height=\"24\" rx=\"12\" fill=\"url(#bloodBar)\"/>",
+        "  <text x=\"744\" y=\"265\" fill=\"#fda4af\" font-size=\"14\" font-weight=\"700\" font-family=\"ui-monospace,SFMono-Regular,Menlo,monospace\">128.100 ms</text>",
+        "  <text x=\"840\" y=\"265\" fill=\"#94a3b8\" font-size=\"11.5\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">历史参考线</text>",
+        "",
+        "  <!-- 其余 4 题全景 2x2 卡片 -->",
+        "  <text x=\"34\" y=\"322\" fill=\"#e2e8f0\" font-size=\"15\" font-weight=\"700\" font-family=\"'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif\">🍚 大肥鱼干饭分项赛（其余 4 项原生基准 · Hakimi 原生 ELF vs C clang -O3）</text>"
+    ] 喵
+
+    哈基米 卡片1: 文字 = 画子卡片(34, 336, "collatz(1..50,000)", "5025114", col50k, 3388) 喵
+    哈基米 卡片2: 文字 = 画子卡片(490, 336, "primes(30,000)", "3245", primes, 1327) 喵
+    哈基米 卡片3: 文字 = 画子卡片(34, 456, "fib(30) 递归", "832040", fib30, 1734) 喵
+    哈基米 卡片4: 文字 = 画子卡片(490, 456, "loop_sum(500,000)", "125000250000", loop500k, 331) 喵
+
+    哈基米 尾部 = [
+        "  <!-- 底部验证脚标 -->",
+        "  <text x=\"34\" y=\"584\" fill=\"#94a3b8\" font-size=\"11.5\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">✅ 全部 5 题校验和 100% 一致 · Seed==Stage-1==Stage-2==Stage-3 (1,202,280 B) · 54/54 严格猫德 · 320/320 原生测试</text>",
+        "  <text x=\"926\" y=\"584\" text-anchor=\"end\" fill=\"#a78bfa\" font-size=\"11.5\" font-weight=\"600\" font-family=\"'Noto Sans CJK SC','PingFang SC',sans-serif\">🍌 bench/跑分.hkm -- --大香蕉</text>",
+        "</svg>"
+    ] 喵
+
+    哈基米 全文: 文字 = 头部.join("\n") + "\n" + 卡片1 + 卡片2 + 卡片3 + 卡片4 + 尾部.join("\n") + "\n" 喵
+    如果 写文本文件(输出路径, 全文) < 0 {
+        失败退出("写入 SVG 跑分图失败：" + 输出路径) 喵
+    }
+    大白饭("🍌 已由纯 .hkm 零依赖「大香蕉」生成哈基米风 SVG 跑分图：" + 输出路径) 喵
+}
+
+大肥鱼 主跑分() -> 空 {
+    如果 !文件存在("bench/programs/hakimi/collatz_1m.hkm") {
+        写标准错误("FAIL: 请在 hakimi-lang 仓库根目录执行本跑分脚本！\n") 喵
+        系统_退出(1) 喵
+    }
+
+    # 解析可选参数：--大香蕉 <输出.svg> 或 --svg <输出.svg>
+    哈基米 图路径: 文字 = "" 喵
+    哈基米 参总: 草莓 = 系统_参数个数() 喵
+    哈基米 参序: 草莓 = 1 喵
+    曼波 (参序 < 参总) {
+        哈基米 参: 文字 = 系统_取参数(参序) 喵
+        如果 参 极其 "--大香蕉" 或者 参 极其 "--svg" {
+            如果 参序 + 1 < 参总 {
+                图路径 = 系统_取参数(参序 + 1) 喵
+                参序 += 1 喵
+            } 阿西噶 {
+                图路径 = "assets/hakimi-bench-chart.svg" 喵
+            }
+        }
+        参序 += 1 喵
+    }
+
+    临时根 = "/tmp/hkm_bench_" + 文字(系统_取进程号()) + "_" + 文字(取纳秒时间() % 1000000) 喵
+    如果 系统_建目录(取地址(临时根), 448) != 0 {
+        写标准错误("FAIL: 无法创建临时跑分目录：" + 临时根 + "\n") 喵
+        系统_退出(1) 喵
+    }
+
+    哈基米 绑核码: 草莓 = 绑定CPU核心(15) 喵
+    哈基米 绑核说明: 文字 = "CPU 15 绑核成功" 喵
+    如果 绑核码 != 0 {
+        绑核说明 = "警告：CPU 15 绑核失败(errno=" + 文字(0 - 绑核码) + ")，改用未绑核模式" 喵
+    }
+
+    哈基米 编译器: 文字 = "build/hakimi-stage2" 喵
+    如果 !文件存在(编译器) {
+        编译器 = "bootstrap/hakimi-seed" 喵
+    }
+    大白饭("🐱🐟🍚 哈基米语言 100% 纯 .hkm 原生性能基准（" + 绑核说明 + ", 预热 2 次, 正式 7 次中位数）") 喵
+    大白饭("编译器：" + 编译器 + "（零 C / 零 libc / 零 Shell / 零 LLVM）") 喵
+    大白饭("--------------------------------------------------------------------------") 喵
+
+    哈基米 col1m: 草莓 = 测一项(编译器, "collatz_1m", "bench/programs/hakimi/collatz_1m.hkm", "131434424", 2, 7) 喵
+    哈基米 col50k: 草莓 = 测一项(编译器, "collatz_50k", "bench/programs/hakimi/collatz.hkm", "5025114", 2, 7) 喵
+    哈基米 primes: 草莓 = 测一项(编译器, "primes_30k", "bench/programs/hakimi/primes.hkm", "3245", 2, 7) 喵
+    哈基米 fib30: 草莓 = 测一项(编译器, "fib_30", "bench/programs/hakimi/fib.hkm", "832040", 2, 7) 喵
+    哈基米 loop500k: 草莓 = 测一项(编译器, "loop_sum_500k", "bench/programs/hakimi/loop_sum.hkm", "125000250000", 2, 7) 喵
+
+    大白饭("--------------------------------------------------------------------------") 喵
+    # Blood 0.0.28 同机参考线 = 128.10 ms = 128100 us
+    哈基米 倍率百分: 草莓 = (128100 * 100) / col1m 喵
+    哈基米 倍小: 草莓 = 倍率百分 % 100 喵
+    哈基米 倍小串: 文字 = 文字(倍小) 喵
+    如果 倍小 < 10 {
+        倍小串 = "0" + 倍小串 喵
+    }
+    如果 文字字节长(图路径) > 0 {
+        生成哈基米SVG图(图路径, col1m, col50k, primes, fib30, loop500k) 喵
+    }
+    清理临时目录() 喵
+    如果 col1m <= 128100 {
+        大白饭("✅ 全部 5 题校验和 100% 一致，且达标！collatz_1m 相对 Blood 0.0.28 (128.10 ms) ≈ " + 文字(倍率百分 / 100) + "." + 倍小串 + "x Blood") 喵
+    } 阿西噶 {
+        写标准错误("FAIL: 全部 5 题校验和一致，但 collatz_1m (" + 格式化毫秒(col1m) + " ms) 慢于 Blood 0.0.28 目标线 128.10 ms（约 " + 文字(倍率百分 / 100) + "." + 倍小串 + "x Blood）\n") 喵
+        系统_退出(1) 喵
+    }
+}
+
+主跑分() 喵

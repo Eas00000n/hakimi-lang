@@ -1,0 +1,201 @@
+{
+  "machine": {
+    "platform": "Linux-6.17.0-1031-nvidia-aarch64-with-glibc2.39",
+    "arch": "aarch64",
+    "pin_cpu": "15",
+    "warmup": 2,
+    "runs": 7
+  },
+  "blood_0_0_28_ref": {
+    "collatz_1m_ms": 128.1,
+    "hakimi_vs_blood_speedup": 1.602,
+    "passed": true
+  },
+  "workloads": {
+    "collatz_1m": {
+      "label": "collatz(1..=1,000,000)",
+      "checksum": "131434424",
+      "hakimi_native": {
+        "median_ms": 79.96,
+        "min_ms": 76.471,
+        "runs_ms": [
+          76.471,
+          77.717,
+          80.418,
+          80.222,
+          79.96,
+          80.424,
+          79.896
+        ],
+        "rss_kib": 872,
+        "size_bytes": 41304,
+        "checksum": "131434424"
+      },
+      "c_clang_o3": {
+        "median_ms": 74.037,
+        "min_ms": 73.908,
+        "runs_ms": [
+          73.908,
+          74.016,
+          74.148,
+          73.972,
+          74.053,
+          74.037,
+          74.096
+        ],
+        "rss_kib": 1256,
+        "size_bytes": 70544,
+        "checksum": "131434424"
+      },
+      "hakimi_vs_c_ratio": 1.08
+    },
+    "fib": {
+      "label": "fib(30)",
+      "checksum": "832040",
+      "hakimi_native": {
+        "median_ms": 5.03,
+        "min_ms": 4.92,
+        "runs_ms": [
+          5.076,
+          5.029,
+          4.92,
+          5.05,
+          5.181,
+          5.03,
+          4.986
+        ],
+        "rss_kib": 876,
+        "size_bytes": 41144,
+        "checksum": "832040"
+      },
+      "c_clang_o3": {
+        "median_ms": 1.734,
+        "min_ms": 1.632,
+        "runs_ms": [
+          1.632,
+          1.826,
+          1.895,
+          1.945,
+          1.734,
+          1.71,
+          1.726
+        ],
+        "rss_kib": 1256,
+        "size_bytes": 70560,
+        "checksum": "832040"
+      },
+      "hakimi_vs_c_ratio": 2.901
+    },
+    "collatz_50k": {
+      "label": "collatz(1..50,000)",
+      "checksum": "5025114",
+      "hakimi_native": {
+        "median_ms": 3.099,
+        "min_ms": 3.092,
+        "runs_ms": [
+          3.094,
+          3.092,
+          3.109,
+          3.099,
+          3.146,
+          3.096,
+          3.141
+        ],
+        "rss_kib": 876,
+        "size_bytes": 41208,
+        "checksum": "5025114"
+      },
+      "c_clang_o3": {
+        "median_ms": 3.388,
+        "min_ms": 3.331,
+        "runs_ms": [
+          3.331,
+          3.408,
+          3.439,
+          3.385,
+          3.388,
+          3.385,
+          3.434
+        ],
+        "rss_kib": 1256,
+        "size_bytes": 70576,
+        "checksum": "5025114"
+      },
+      "hakimi_vs_c_ratio": 0.915
+    },
+    "primes": {
+      "label": "primes(30,000)",
+      "checksum": "3245",
+      "hakimi_native": {
+        "median_ms": 1.109,
+        "min_ms": 1.092,
+        "runs_ms": [
+          1.092,
+          1.115,
+          1.115,
+          1.17,
+          1.109,
+          1.106,
+          1.109
+        ],
+        "rss_kib": 876,
+        "size_bytes": 41768,
+        "checksum": "3245"
+      },
+      "c_clang_o3": {
+        "median_ms": 1.327,
+        "min_ms": 1.271,
+        "runs_ms": [
+          1.271,
+          1.336,
+          1.327,
+          1.327,
+          1.331,
+          1.33,
+          1.313
+        ],
+        "rss_kib": 1256,
+        "size_bytes": 70568,
+        "checksum": "3245"
+      },
+      "hakimi_vs_c_ratio": 0.836
+    },
+    "loop_sum": {
+      "label": "loop_sum(500,000)",
+      "checksum": "125000250000",
+      "hakimi_native": {
+        "median_ms": 0.39,
+        "min_ms": 0.367,
+        "runs_ms": [
+          0.367,
+          0.382,
+          0.378,
+          0.39,
+          0.494,
+          0.433,
+          0.391
+        ],
+        "rss_kib": 876,
+        "size_bytes": 41176,
+        "checksum": "125000250000"
+      },
+      "c_clang_o3": {
+        "median_ms": 0.331,
+        "min_ms": 0.266,
+        "runs_ms": [
+          0.266,
+          0.337,
+          0.339,
+          0.331,
+          0.319,
+          0.33,
+          0.343
+        ],
+        "rss_kib": 1256,
+        "size_bytes": 70576,
+        "checksum": "125000250000"
+      },
+      "hakimi_vs_c_ratio": 1.178
+    }
+  }
+}
